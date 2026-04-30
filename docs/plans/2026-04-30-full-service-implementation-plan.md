@@ -18,6 +18,11 @@
 - Application code reads config from environment only through typed settings modules.
 - Public frontend variables must be explicitly prefixed with `NEXT_PUBLIC_`.
 - Never store access tokens in `localStorage`.
+- Registration must require explicit acceptance of the privacy policy and user agreement.
+- First site visit must show cookie-processing consent before optional analytics cookies are used.
+- Registration must send a one-time email verification code; access/refresh tokens are issued only after code verification.
+- The service is paid: free plan has 5 search requests per UTC day and no AI requests; tier 1 has 50 search requests and 5 AI requests per UTC day; tier 2 has unlimited search requests and 25 AI requests per UTC day.
+- Paid subscription checkout uses YooKassa through the official Python SDK package `yookassa`.
 - AI must never diagnose, prescribe, or claim a medicine is safe for a specific person.
 - Anonymous search logs must not include `user_id`, email, phone, full IP, exact address, or raw free-text health descriptions.
 
@@ -37,6 +42,7 @@
 │   ├── auth/
 │   ├── search/
 │   ├── cart/
+│   ├── subscriptions/
 │   ├── ai-assistant/
 │   ├── analytics/
 │   └── api-gateway/
@@ -72,7 +78,7 @@ FastAPI BFF/API gateway. Owns public OpenAPI aggregation, auth middleware, reque
 
 ### `services/auth`
 
-Owns registration, login, password hashing with Argon2id, refresh sessions, token issuance, logout, and current-user lookup.
+Owns registration, privacy/user-agreement consent capture, one-time email verification codes, login, password hashing with Argon2id, refresh sessions, token issuance, logout, and current-user lookup.
 
 ### `services/search`
 
@@ -81,6 +87,10 @@ Owns medicine search orchestration, external source clients, normalization, phar
 ### `services/cart`
 
 Owns per-user cart, selected pharmacy offer, quantity, offer freshness checks, and route build request handoff.
+
+### `services/subscriptions`
+
+Owns subscription plan state, YooKassa checkout payment creation, payment records, entitlement lookup, and daily search/AI quota counters. Search and AI execution must check this service before doing quota-limited work.
 
 ### `services/ai-assistant`
 
@@ -93,16 +103,19 @@ Owns anonymous search events, aggregation of frequent queries, metrics export, a
 ## 4. Runtime Request Flow
 
 1. Browser opens `apps/web` through Nginx.
-2. Web requests geolocation permission in the browser.
-3. User searches medicine by text.
-4. Web sends `POST /api/v1/search` with query and coordinates.
-5. API gateway validates auth if present, assigns `request_id`, calls search service.
-6. Search service checks Redis cache, then queries external sources.
-7. Search service normalizes offers, ranks by distance/availability/price, returns up to 10 pharmacies.
-8. API gateway records anonymous search event through analytics.
-9. User adds offer to cart through `POST /api/v1/cart/items`.
-10. User builds route through `POST /api/v1/routes`.
-11. Route endpoint calls Yandex Maps and returns route summary plus deep link.
+2. Web immediately shows cookie-processing consent and records it through `POST /api/v1/consents/cookie` after acceptance.
+3. Web requests geolocation permission in the browser.
+4. User searches medicine by text.
+5. Web sends `POST /api/v1/search` with query and coordinates.
+6. API gateway validates auth if present, assigns `request_id`, calls search service.
+7. API gateway or search orchestration checks search quota through subscriptions before external source calls.
+8. Search service checks Redis cache, then queries external sources.
+9. Search service normalizes offers, ranks by distance/availability/price, returns up to 10 pharmacies.
+10. API gateway records anonymous search event through analytics only when allowed by cookie consent.
+11. User adds offer to cart through `POST /api/v1/cart/items`.
+12. User builds route through `POST /api/v1/routes`.
+13. Route endpoint calls Yandex Maps and returns route summary plus deep link.
+14. AI chat calls are allowed only after subscriptions confirms a paid plan with remaining AI quota.
 
 ## 5. Root `.env` Contract
 
@@ -136,6 +149,14 @@ AUTH_JWT_PUBLIC_KEY_B64=replace_me
 ARGON2_TIME_COST=3
 ARGON2_MEMORY_COST_KIB=65536
 ARGON2_PARALLELISM=4
+EMAIL_VERIFICATION_CODE_TTL_SECONDS=600
+EMAIL_VERIFICATION_CODE_LENGTH=6
+SMTP_HOST=replace_me
+SMTP_PORT=587
+SMTP_USERNAME=replace_me
+SMTP_PASSWORD=replace_me
+SMTP_FROM_EMAIL=no-reply@example.local
+SMTP_USE_TLS=true
 
 SEARCH_IMAGE=drugs-rf-search:local
 SEARCH_CONTAINER_PORT=8102
@@ -158,6 +179,16 @@ AI_MAX_INPUT_CHARS=2000
 ANALYTICS_IMAGE=drugs-rf-analytics:local
 ANALYTICS_CONTAINER_PORT=8105
 ANALYTICS_QUERY_RETENTION_DAYS=180
+
+SUBSCRIPTIONS_IMAGE=drugs-rf-subscriptions:local
+SUBSCRIPTIONS_CONTAINER_PORT=8106
+SUBSCRIPTIONS_SERVICE_URL=http://subscriptions:8106
+YOOKASSA_SHOP_ID=replace_me
+YOOKASSA_SECRET_KEY=replace_me
+YOOKASSA_RETURN_URL=http://localhost:3000/subscriptions/return
+YOOKASSA_WEBHOOK_SECRET=replace_me
+SUBSCRIPTION_TIER_1_PRICE_KOPEKS=0
+SUBSCRIPTION_TIER_2_PRICE_KOPEKS=0
 
 YANDEX_MAPS_API_KEY=replace_me
 YANDEX_MAPS_BASE_URL=https://api-maps.yandex.ru
@@ -286,6 +317,8 @@ RATE_LIMITED
 EXTERNAL_SOURCE_UNAVAILABLE
 OFFER_EXPIRED
 AI_SAFETY_REFUSAL
+SUBSCRIPTION_REQUIRED
+QUOTA_EXCEEDED
 NOT_FOUND
 CONFLICT
 INTERNAL_ERROR
@@ -366,11 +399,44 @@ Request:
 {
   "email": "user@example.com",
   "password": "StrongPassword123!",
-  "accepted_terms": true
+  "privacy_policy_accepted": true,
+  "user_agreement_accepted": true,
+  "legal_documents_version": "2026-04-30"
 }
 ```
 
-Response data: same as auth response.
+Response data:
+
+```json
+{
+  "email": "user@example.com",
+  "email_verification_required": true,
+  "code_expires_at": "2026-04-30T09:10:00Z"
+}
+```
+
+The auth service sends a one-time code to the user's email. The password is stored with Argon2id only after validation; the verification code is stored server-side as a hash and expires after `EMAIL_VERIFICATION_CODE_TTL_SECONDS`.
+
+`POST /auth/verify-email`
+
+```json
+{
+  "email": "user@example.com",
+  "code": "123456"
+}
+```
+
+Returns the auth response and sets auth cookies after successful verification.
+
+`POST /auth/resend-verification-code`
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+Returns the same registration-started response and rate-limits repeated sends.
 
 `POST /auth/login`
 
@@ -392,6 +458,20 @@ Revokes current refresh session and clears cookies.
 `GET /auth/me`
 
 Returns current authenticated user.
+
+### Consent
+
+`POST /consents/cookie`
+
+```json
+{
+  "cookie_policy_accepted": true,
+  "cookie_policy_version": "2026-04-30",
+  "categories": ["necessary", "analytics"]
+}
+```
+
+Records anonymous cookie-processing consent on first site visit. Analytics cookies and anonymous search aggregation may start only after consent includes `analytics`.
 
 ### Search
 
@@ -529,6 +609,22 @@ Response data:
 }
 ```
 
+### Subscriptions
+
+`GET /subscriptions/me`
+
+Returns current plan and daily quota limits.
+
+`POST /subscriptions/checkout`
+
+```json
+{
+  "plan": "tier_1"
+}
+```
+
+Creates a YooKassa redirect payment for `tier_1` or `tier_2` and returns provider payment metadata plus `confirmation_url`.
+
 ### AI Assistant
 
 `POST /ai/chat`
@@ -536,11 +632,7 @@ Response data:
 ```json
 {
   "conversation_id": "uuid-or-null",
-  "message": "Болит горло, что можно без рецепта?",
-  "location": {
-    "lat": 55.755864,
-    "lon": 37.617698
-  }
+  "message": "Болит горло, что можно без рецепта?"
 }
 ```
 
@@ -583,15 +675,21 @@ Use one PostgreSQL database with schemas per domain:
 - `auth.users`
 - `auth.sessions`
 - `auth.refresh_tokens`
+- `auth.email_verification_codes`
+- `auth.legal_consents`
 - `search.medicines`
 - `search.pharmacies`
 - `search.offers`
 - `search.source_observations`
 - `cart.carts`
 - `cart.cart_items`
+- `subscription.user_subscriptions`
+- `subscription.usage_counters`
+- `subscription.payments`
 - `ai.conversations`
 - `ai.messages`
 - `analytics.search_events`
+- `analytics.cookie_consents`
 - `analytics.frequent_queries_daily`
 
 Rules:
@@ -600,6 +698,9 @@ Rules:
 - Use `created_at`, `updated_at`, and soft-delete timestamps where useful.
 - Put unique constraints on normalized email, external source identifiers, and active cart item offer identity.
 - Store only hashed refresh tokens.
+- Store only hashed email verification codes.
+- Store privacy policy, user agreement, and cookie policy document versions with consent timestamps.
+- Store payment provider IDs and statuses separately from active subscription state.
 - Store anonymous search query events with coarse location buckets only, not exact coordinates.
 - Add Alembic migrations per backend service or a shared migration package with schema ownership clearly documented.
 
@@ -693,8 +794,8 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 
 **Steps:**
 
-1. Test registration validation, duplicate email conflict, Argon2id password hashing, login failure, login success, refresh rotation, logout revocation, and `/me`.
-2. Implement users, sessions, refresh token hashes, JWT signing, cookie settings, and auth dependencies.
+1. Test registration validation, required privacy/user-agreement consent, duplicate email conflict, email code creation, email code verification, resend rate limiting, Argon2id password hashing, login failure, login success, refresh rotation, logout revocation, and `/me`.
+2. Implement users, legal consent records, email verification code hashes, SMTP mail sending, sessions, refresh token hashes, JWT signing, cookie settings, and auth dependencies.
 3. Expose internal token verification endpoint only on internal network if gateway needs it.
 4. Commit: `feat: add auth service`.
 
@@ -729,6 +830,23 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 3. Implement Yandex route client and response contract.
 4. Commit: `feat: add cart and routing`.
 
+### Task 6.5: Subscriptions and Usage Quotas
+
+**Files:**
+
+- Create: `services/subscriptions/app/*`
+- Create: `services/subscriptions/tests/*`
+- Create: `services/subscriptions/migrations/*`
+- Modify: `.env.example`, `docker-compose.yml`, `packages/api-contracts/*`, `docs/*`
+
+**Steps:**
+
+1. Test free, tier 1, and tier 2 daily quota behavior before implementation.
+2. Test YooKassa checkout client and checkout endpoint with fake provider adapters; do not make real payment requests in tests.
+3. Implement plan quotas, daily usage check-and-increment, `/subscriptions/me`, `/subscriptions/checkout`, YooKassa SDK adapter, payment records, and Alembic migrations.
+4. Wire `SUBSCRIPTIONS_SERVICE_URL`, `YOOKASSA_*`, and tier price settings through root `.env` and Compose only.
+5. Commit: `feat: add subscription quota foundation`.
+
 ### Task 7: AI Assistant Service
 
 **Files:**
@@ -740,9 +858,10 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 
 1. Test refusal for diagnosis requests, prescription requests, contraindication-heavy questions, and unsafe claims.
 2. Test safe response with disclaimer and `suggested_searches`.
-3. Implement OpenRouter client using the OpenAI-compatible Python library.
-4. Add safety prompt and output validation before returning to the user.
-5. Commit: `feat: add ai assistant service`.
+3. Test subscription-required and AI quota-exceeded paths before calling OpenRouter.
+4. Implement OpenRouter client using the OpenAI-compatible Python library.
+5. Add safety prompt and output validation before returning to the user.
+6. Commit: `feat: add ai assistant service`.
 
 ### Task 8: Analytics Service
 
@@ -796,13 +915,16 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 
 **Steps:**
 
-1. Implement registration/login UI.
-2. Implement geolocation permission state.
-3. Implement medicine search and loading/error/empty states.
-4. Implement add-to-cart and route action.
-5. Implement AI chat and suggested-search button handoff.
-6. Add Playwright e2e tests for the complete user journey.
-7. Commit: `feat: add user flows`.
+1. Implement first-visit cookie consent UI and cookie policy link.
+2. Implement registration UI with separate privacy policy and user agreement checkboxes.
+3. Implement email one-time-code verification UI.
+4. Implement login UI.
+5. Implement geolocation permission state.
+6. Implement medicine search and loading/error/empty states.
+7. Implement add-to-cart and route action.
+8. Implement AI chat and suggested-search button handoff.
+9. Add Playwright e2e tests for the complete user journey.
+10. Commit: `feat: add user flows`.
 
 ### Task 12: Observability and CI/CD
 
@@ -828,6 +950,9 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 
 - `docker compose --env-file .env config` succeeds without hardcoded secrets or missing variables.
 - User can register, log in, search a medicine, see up to 10 nearby pharmacy offers, add one to cart, and build a Yandex route.
+- Registration requires privacy policy and user agreement acceptance.
+- Registration sends a one-time email code and does not issue tokens until email verification succeeds.
+- First site visit asks for cookie-processing consent before optional analytics cookies are used.
 - AI assistant can return a safe disclaimer-backed suggestion and a clickable search query.
 - AI assistant refuses diagnosis/prescription requests.
 - Anonymous frequent queries are visible through API.

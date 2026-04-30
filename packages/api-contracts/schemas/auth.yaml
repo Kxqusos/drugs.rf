@@ -1,0 +1,136 @@
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - privacy_policy_accepted
+        - user_agreement_accepted
+        - legal_documents_version
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 12
+          maxLength: 256
+        privacy_policy_accepted:
+          type: boolean
+          const: true
+          description: User explicitly accepted the privacy policy.
+        user_agreement_accepted:
+          type: boolean
+          const: true
+          description: User explicitly accepted the user agreement.
+        legal_documents_version:
+          type: string
+          minLength: 1
+          examples: ["2026-04-30"]
+    RegistrationStartedData:
+      type: object
+      required: [email, email_verification_required, code_expires_at]
+      properties:
+        email:
+          type: string
+          format: email
+        email_verification_required:
+          type: boolean
+          const: true
+        code_expires_at:
+          type: string
+          format: date-time
+    RegistrationStartedResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/RegistrationStartedData"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta
+    VerifyEmailRequest:
+      type: object
+      required: [email, code]
+      properties:
+        email:
+          type: string
+          format: email
+        code:
+          type: string
+          pattern: "^[0-9]{6}$"
+    ResendEmailVerificationRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          format: email
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          maxLength: 256
+    User:
+      type: object
+      required: [id, email, email_verified, roles]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        email_verified:
+          type: boolean
+        roles:
+          type: array
+          items:
+            type: string
+    AuthData:
+      type: object
+      required: [user, access_token_expires_at, refresh_token_expires_at]
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        access_token_expires_at:
+          type: string
+          format: date-time
+        refresh_token_expires_at:
+          type: string
+          format: date-time
+    AuthResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/AuthData"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta
+    UserResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          required: [user]
+          properties:
+            user:
+              $ref: "#/components/schemas/User"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta

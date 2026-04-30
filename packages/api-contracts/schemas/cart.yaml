@@ -1,0 +1,114 @@
+components:
+  schemas:
+    AddCartItemRequest:
+      type: object
+      required: [offer_id, quantity]
+      properties:
+        offer_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+    UpdateCartItemRequest:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+    CartItem:
+      type: object
+      required: [id, offer_id, quantity, added_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        offer_id:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+        added_at:
+          type: string
+          format: date-time
+    Cart:
+      type: object
+      required: [id, items, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        updated_at:
+          type: string
+          format: date-time
+    CartResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          required: [cart]
+          properties:
+            cart:
+              $ref: "#/components/schemas/Cart"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta
+    RouteRequest:
+      type: object
+      required: [pharmacy_id, origin, mode]
+      properties:
+        pharmacy_id:
+          type: string
+          format: uuid
+        origin:
+          $ref: ./common.yaml#/components/schemas/Coordinates
+        mode:
+          type: string
+          enum: [walking, driving, transit]
+    Route:
+      type: object
+      required: [route_id, provider, distance_meters, duration_seconds, mode, map_url, expires_at]
+      properties:
+        route_id:
+          type: string
+          format: uuid
+        provider:
+          type: string
+          enum: [yandex_maps]
+        distance_meters:
+          type: integer
+          minimum: 0
+        duration_seconds:
+          type: integer
+          minimum: 0
+        mode:
+          type: string
+          enum: [walking, driving, transit]
+        map_url:
+          type: string
+          format: uri
+        expires_at:
+          type: string
+          format: date-time
+    RouteResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/Route"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta

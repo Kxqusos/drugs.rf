@@ -1,0 +1,23 @@
+logging {
+  level  = env("LOG_LEVEL")
+  format = "json"
+}
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+loki.source.docker "containers" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.docker.containers.targets
+  forward_to = [loki.write.default.receiver]
+  labels = {
+    project = "drugs-rf",
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = format("%s/loki/api/v1/push", env("LOKI_SERVICE_URL"))
+  }
+}

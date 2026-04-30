@@ -1,0 +1,42 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    project: drugs-rf
+    environment: ${ENVIRONMENT}
+
+scrape_configs:
+  - job_name: api-gateway
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${API_GATEWAY_METRICS_TARGET}"]
+
+  - job_name: auth
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${AUTH_METRICS_TARGET}"]
+
+  - job_name: search
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${SEARCH_METRICS_TARGET}"]
+
+  - job_name: cart
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${CART_METRICS_TARGET}"]
+
+  - job_name: ai-assistant
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${AI_ASSISTANT_METRICS_TARGET}"]
+
+  - job_name: analytics
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${ANALYTICS_METRICS_TARGET}"]
+
+  - job_name: subscriptions
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["${SUBSCRIPTIONS_METRICS_TARGET}"]

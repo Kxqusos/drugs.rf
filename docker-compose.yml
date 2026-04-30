@@ -1,0 +1,341 @@
+services:
+  nginx:
+    image: ${NGINX_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      NGINX_CONTAINER_PORT: ${NGINX_CONTAINER_PORT:?required}
+      WEB_SERVICE_URL: ${WEB_SERVICE_URL:?required}
+      API_GATEWAY_SERVICE_URL: ${API_GATEWAY_SERVICE_URL:?required}
+    ports:
+      - "${NGINX_HOST_PORT:?required}:${NGINX_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on:
+      - web
+      - api-gateway
+
+  web:
+    image: ${WEB_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      WEB_CONTAINER_PORT: ${WEB_CONTAINER_PORT:?required}
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?required}
+    expose:
+      - "${WEB_CONTAINER_PORT:?required}"
+
+  api-gateway:
+    image: ${API_GATEWAY_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      API_GATEWAY_CONTAINER_PORT: ${API_GATEWAY_CONTAINER_PORT:?required}
+      API_INTERNAL_TIMEOUT_SECONDS: ${API_INTERNAL_TIMEOUT_SECONDS:?required}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?required}
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:?required}
+      SEARCH_SERVICE_URL: ${SEARCH_SERVICE_URL:?required}
+      CART_SERVICE_URL: ${CART_SERVICE_URL:?required}
+      AI_ASSISTANT_SERVICE_URL: ${AI_ASSISTANT_SERVICE_URL:?required}
+      ANALYTICS_SERVICE_URL: ${ANALYTICS_SERVICE_URL:?required}
+      SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
+    ports:
+      - "${API_GATEWAY_HOST_PORT:?required}:${API_GATEWAY_CONTAINER_PORT:?required}"
+    depends_on:
+      - auth
+      - search
+      - cart
+      - ai-assistant
+      - analytics
+      - subscriptions
+
+  auth:
+    image: ${AUTH_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      AUTH_CONTAINER_PORT: ${AUTH_CONTAINER_PORT:?required}
+      AUTH_JWT_ISSUER: ${AUTH_JWT_ISSUER:?required}
+      AUTH_JWT_AUDIENCE: ${AUTH_JWT_AUDIENCE:?required}
+      AUTH_ACCESS_TOKEN_TTL_SECONDS: ${AUTH_ACCESS_TOKEN_TTL_SECONDS:?required}
+      AUTH_REFRESH_TOKEN_TTL_SECONDS: ${AUTH_REFRESH_TOKEN_TTL_SECONDS:?required}
+      AUTH_REFRESH_COOKIE_PATH: ${AUTH_REFRESH_COOKIE_PATH:?required}
+      AUTH_JWT_PRIVATE_KEY_B64: ${AUTH_JWT_PRIVATE_KEY_B64:?required}
+      AUTH_JWT_PUBLIC_KEY_B64: ${AUTH_JWT_PUBLIC_KEY_B64:?required}
+      ARGON2_TIME_COST: ${ARGON2_TIME_COST:?required}
+      ARGON2_MEMORY_COST_KIB: ${ARGON2_MEMORY_COST_KIB:?required}
+      ARGON2_PARALLELISM: ${ARGON2_PARALLELISM:?required}
+      EMAIL_VERIFICATION_CODE_TTL_SECONDS: ${EMAIL_VERIFICATION_CODE_TTL_SECONDS:?required}
+      EMAIL_VERIFICATION_CODE_LENGTH: ${EMAIL_VERIFICATION_CODE_LENGTH:?required}
+      EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS: ${EMAIL_VERIFICATION_RESEND_COOLDOWN_SECONDS:?required}
+      SMTP_HOST: ${SMTP_HOST:?required}
+      SMTP_PORT: ${SMTP_PORT:?required}
+      SMTP_USERNAME: ${SMTP_USERNAME:?required}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?required}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:?required}
+      SMTP_USE_TLS: ${SMTP_USE_TLS:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${AUTH_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+
+  search:
+    image: ${SEARCH_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      SEARCH_CONTAINER_PORT: ${SEARCH_CONTAINER_PORT:?required}
+      SEARCH_CACHE_TTL_SECONDS: ${SEARCH_CACHE_TTL_SECONDS:?required}
+      SEARCH_DEFAULT_RADIUS_KM: ${SEARCH_DEFAULT_RADIUS_KM:?required}
+      SEARCH_DEFAULT_LIMIT: ${SEARCH_DEFAULT_LIMIT:?required}
+      REF003_BASE_URL: ${REF003_BASE_URL:?required}
+      ANALYTICS_SERVICE_URL: ${ANALYTICS_SERVICE_URL:?required}
+      SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${SEARCH_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+      - analytics
+
+  cart:
+    image: ${CART_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      CART_CONTAINER_PORT: ${CART_CONTAINER_PORT:?required}
+      CART_OFFER_MAX_AGE_SECONDS: ${CART_OFFER_MAX_AGE_SECONDS:?required}
+      SEARCH_SERVICE_URL: ${SEARCH_SERVICE_URL:?required}
+      YANDEX_MAPS_API_KEY: ${YANDEX_MAPS_API_KEY:?required}
+      YANDEX_MAPS_BASE_URL: ${YANDEX_MAPS_BASE_URL:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${CART_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+      - search
+
+  ai-assistant:
+    image: ${AI_ASSISTANT_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      AI_ASSISTANT_CONTAINER_PORT: ${AI_ASSISTANT_CONTAINER_PORT:?required}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?required}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:?required}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:?required}
+      AI_MAX_INPUT_CHARS: ${AI_MAX_INPUT_CHARS:?required}
+      SEARCH_SERVICE_URL: ${SEARCH_SERVICE_URL:?required}
+      SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${AI_ASSISTANT_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+      - search
+
+  analytics:
+    image: ${ANALYTICS_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      ANALYTICS_CONTAINER_PORT: ${ANALYTICS_CONTAINER_PORT:?required}
+      ANALYTICS_QUERY_RETENTION_DAYS: ${ANALYTICS_QUERY_RETENTION_DAYS:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${ANALYTICS_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+
+  subscriptions:
+    image: ${SUBSCRIPTIONS_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      SUBSCRIPTIONS_CONTAINER_PORT: ${SUBSCRIPTIONS_CONTAINER_PORT:?required}
+      YOOKASSA_SHOP_ID: ${YOOKASSA_SHOP_ID:?required}
+      YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:?required}
+      YOOKASSA_RETURN_URL: ${YOOKASSA_RETURN_URL:?required}
+      YOOKASSA_WEBHOOK_SECRET: ${YOOKASSA_WEBHOOK_SECRET:?required}
+      SUBSCRIPTION_TIER_1_PRICE_KOPEKS: ${SUBSCRIPTION_TIER_1_PRICE_KOPEKS:?required}
+      SUBSCRIPTION_TIER_2_PRICE_KOPEKS: ${SUBSCRIPTION_TIER_2_PRICE_KOPEKS:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${SUBSCRIPTIONS_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: ${POSTGRES_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      TZ: ${TZ:?required}
+    expose:
+      - "${POSTGRES_PORT:?required}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: ${REDIS_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      TZ: ${TZ:?required}
+    expose:
+      - "${REDIS_PORT:?required}"
+    command:
+      - redis-server
+      - --requirepass
+      - ${REDIS_PASSWORD:?required}
+    volumes:
+      - redis_data:/data
+
+  prometheus:
+    image: ${PROMETHEUS_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      PROMETHEUS_CONTAINER_PORT: ${PROMETHEUS_CONTAINER_PORT:?required}
+      API_GATEWAY_METRICS_TARGET: ${API_GATEWAY_METRICS_TARGET:?required}
+      AUTH_METRICS_TARGET: ${AUTH_METRICS_TARGET:?required}
+      SEARCH_METRICS_TARGET: ${SEARCH_METRICS_TARGET:?required}
+      CART_METRICS_TARGET: ${CART_METRICS_TARGET:?required}
+      AI_ASSISTANT_METRICS_TARGET: ${AI_ASSISTANT_METRICS_TARGET:?required}
+      ANALYTICS_METRICS_TARGET: ${ANALYTICS_METRICS_TARGET:?required}
+      SUBSCRIPTIONS_METRICS_TARGET: ${SUBSCRIPTIONS_METRICS_TARGET:?required}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.listen-address=0.0.0.0:${PROMETHEUS_CONTAINER_PORT:?required}
+      - --config.expand-env
+    ports:
+      - "${PROMETHEUS_HOST_PORT:?required}:${PROMETHEUS_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - api-gateway
+
+  loki:
+    image: ${LOKI_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOKI_CONTAINER_PORT: ${LOKI_CONTAINER_PORT:?required}
+    command:
+      - -config.file=/etc/loki/loki.yml
+      - -config.expand-env=true
+    ports:
+      - "${LOKI_HOST_PORT:?required}:${LOKI_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/loki/loki.yml:/etc/loki/loki.yml:ro
+
+  alloy:
+    image: ${ALLOY_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOKI_SERVICE_URL: ${LOKI_SERVICE_URL:?required}
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+    volumes:
+      - ./infra/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+
+  grafana:
+    image: ${GRAFANA_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?required}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?required}
+      TZ: ${TZ:?required}
+    ports:
+      - "${GRAFANA_HOST_PORT:?required}:${GRAFANA_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+      - loki
+
+volumes:
+  postgres_data:
+  redis_data:

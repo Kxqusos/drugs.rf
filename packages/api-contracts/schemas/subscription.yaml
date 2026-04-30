@@ -1,0 +1,126 @@
+components:
+  schemas:
+    Plan:
+      type: string
+      enum: [free, tier_1, tier_2]
+    PaidPlan:
+      type: string
+      enum: [tier_1, tier_2]
+    Feature:
+      type: string
+      enum: [search, ai]
+    PlanQuotas:
+      type: object
+      required: [search_daily_limit, ai_daily_limit]
+      properties:
+        search_daily_limit:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+          description: Null means unlimited daily search requests.
+        ai_daily_limit:
+          type: integer
+          minimum: 0
+    SubscriptionData:
+      type: object
+      required: [plan, quotas]
+      properties:
+        plan:
+          $ref: "#/components/schemas/Plan"
+        quotas:
+          $ref: "#/components/schemas/PlanQuotas"
+    SubscriptionResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/SubscriptionData"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta
+    CreateCheckoutRequest:
+      type: object
+      required: [plan]
+      properties:
+        plan:
+          $ref: "#/components/schemas/PaidPlan"
+    CheckoutData:
+      type: object
+      required: [provider, provider_payment_id, confirmation_url, status]
+      properties:
+        provider:
+          type: string
+          enum: [yookassa]
+        provider_payment_id:
+          type: string
+        confirmation_url:
+          type: string
+          format: uri
+        status:
+          type: string
+          description: Provider payment status, for example pending or succeeded.
+    CheckoutResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/CheckoutData"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta
+    UsageCheckRequest:
+      type: object
+      required: [user_id, feature]
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        feature:
+          $ref: "#/components/schemas/Feature"
+    UsageCheckData:
+      type: object
+      required: [allowed, plan, feature, limit, used, remaining, reset_at, reason]
+      properties:
+        allowed:
+          type: boolean
+        plan:
+          $ref: "#/components/schemas/Plan"
+        feature:
+          $ref: "#/components/schemas/Feature"
+        limit:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        used:
+          type: integer
+          minimum: 0
+        remaining:
+          type:
+            - integer
+            - "null"
+          minimum: 0
+        reset_at:
+          type: string
+          format: date-time
+        reason:
+          type:
+            - string
+            - "null"
+          enum: [subscription_required, quota_exceeded, null]
+    UsageCheckResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/UsageCheckData"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta

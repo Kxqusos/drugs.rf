@@ -1,0 +1,96 @@
+components:
+  schemas:
+    Meta:
+      type: object
+      required: [request_id, trace_id, timestamp]
+      properties:
+        request_id:
+          type: string
+          examples: [req_01JABCDEF1234567890]
+        trace_id:
+          type: string
+          examples: ["01JABCDEF1234567890"]
+        timestamp:
+          type: string
+          format: date-time
+    ErrorDetail:
+      type: object
+      required: [field, reason]
+      properties:
+        field:
+          type: string
+        reason:
+          type: string
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - AUTH_REQUIRED
+            - AUTH_INVALID_CREDENTIALS
+            - AUTH_TOKEN_EXPIRED
+            - AUTH_FORBIDDEN
+            - RATE_LIMITED
+            - QUOTA_EXCEEDED
+            - SUBSCRIPTION_REQUIRED
+            - EXTERNAL_SOURCE_UNAVAILABLE
+            - OFFER_EXPIRED
+            - AI_SAFETY_REFUSAL
+            - NOT_FOUND
+            - CONFLICT
+            - INTERNAL_ERROR
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+    ErrorEnvelope:
+      type: object
+      required: [success, error, meta]
+      properties:
+        success:
+          type: boolean
+          const: false
+        error:
+          $ref: "#/components/schemas/Error"
+        meta:
+          $ref: "#/components/schemas/Meta"
+    Coordinates:
+      type: object
+      required: [lat, lon]
+      properties:
+        lat:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        lon:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+    Money:
+      type: object
+      required: [price_kopeks, currency]
+      properties:
+        price_kopeks:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum: [RUB]
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+        service:
+          type: string
+        version:
+          type: string
