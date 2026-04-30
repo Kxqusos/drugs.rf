@@ -34,6 +34,8 @@ components:
             - AUTH_TOKEN_EXPIRED
             - AUTH_FORBIDDEN
             - RATE_LIMITED
+            - QUOTA_EXCEEDED
+            - SUBSCRIPTION_REQUIRED
             - EXTERNAL_SOURCE_UNAVAILABLE
             - OFFER_EXPIRED
             - AI_SAFETY_REFUSAL

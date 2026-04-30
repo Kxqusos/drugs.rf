@@ -21,6 +21,8 @@
 - Registration must require explicit acceptance of the privacy policy and user agreement.
 - First site visit must show cookie-processing consent before optional analytics cookies are used.
 - Registration must send a one-time email verification code; access/refresh tokens are issued only after code verification.
+- The service is paid: free plan has 5 search requests per UTC day and no AI requests; tier 1 has 50 search requests and 5 AI requests per UTC day; tier 2 has unlimited search requests and 25 AI requests per UTC day.
+- Paid subscription checkout uses YooKassa through the official Python SDK package `yookassa`.
 - AI must never diagnose, prescribe, or claim a medicine is safe for a specific person.
 - Anonymous search logs must not include `user_id`, email, phone, full IP, exact address, or raw free-text health descriptions.
 
@@ -40,6 +42,7 @@
 │   ├── auth/
 │   ├── search/
 │   ├── cart/
+│   ├── subscriptions/
 │   ├── ai-assistant/
 │   ├── analytics/
 │   └── api-gateway/
@@ -85,6 +88,10 @@ Owns medicine search orchestration, external source clients, normalization, phar
 
 Owns per-user cart, selected pharmacy offer, quantity, offer freshness checks, and route build request handoff.
 
+### `services/subscriptions`
+
+Owns subscription plan state, YooKassa checkout payment creation, payment records, entitlement lookup, and daily search/AI quota counters. Search and AI execution must check this service before doing quota-limited work.
+
 ### `services/ai-assistant`
 
 Owns OpenRouter calls, safety prompt, non-diagnostic response validation, suggested medicine/search buttons, and AI audit logs without sensitive identifiers.
@@ -101,12 +108,14 @@ Owns anonymous search events, aggregation of frequent queries, metrics export, a
 4. User searches medicine by text.
 5. Web sends `POST /api/v1/search` with query and coordinates.
 6. API gateway validates auth if present, assigns `request_id`, calls search service.
-7. Search service checks Redis cache, then queries external sources.
-8. Search service normalizes offers, ranks by distance/availability/price, returns up to 10 pharmacies.
-9. API gateway records anonymous search event through analytics only when allowed by cookie consent.
-10. User adds offer to cart through `POST /api/v1/cart/items`.
-11. User builds route through `POST /api/v1/routes`.
-12. Route endpoint calls Yandex Maps and returns route summary plus deep link.
+7. API gateway or search orchestration checks search quota through subscriptions before external source calls.
+8. Search service checks Redis cache, then queries external sources.
+9. Search service normalizes offers, ranks by distance/availability/price, returns up to 10 pharmacies.
+10. API gateway records anonymous search event through analytics only when allowed by cookie consent.
+11. User adds offer to cart through `POST /api/v1/cart/items`.
+12. User builds route through `POST /api/v1/routes`.
+13. Route endpoint calls Yandex Maps and returns route summary plus deep link.
+14. AI chat calls are allowed only after subscriptions confirms a paid plan with remaining AI quota.
 
 ## 5. Root `.env` Contract
 
@@ -170,6 +179,16 @@ AI_MAX_INPUT_CHARS=2000
 ANALYTICS_IMAGE=drugs-rf-analytics:local
 ANALYTICS_CONTAINER_PORT=8105
 ANALYTICS_QUERY_RETENTION_DAYS=180
+
+SUBSCRIPTIONS_IMAGE=drugs-rf-subscriptions:local
+SUBSCRIPTIONS_CONTAINER_PORT=8106
+SUBSCRIPTIONS_SERVICE_URL=http://subscriptions:8106
+YOOKASSA_SHOP_ID=replace_me
+YOOKASSA_SECRET_KEY=replace_me
+YOOKASSA_RETURN_URL=http://localhost:3000/subscriptions/return
+YOOKASSA_WEBHOOK_SECRET=replace_me
+SUBSCRIPTION_TIER_1_PRICE_KOPEKS=0
+SUBSCRIPTION_TIER_2_PRICE_KOPEKS=0
 
 YANDEX_MAPS_API_KEY=replace_me
 YANDEX_MAPS_BASE_URL=https://api-maps.yandex.ru
@@ -298,6 +317,8 @@ RATE_LIMITED
 EXTERNAL_SOURCE_UNAVAILABLE
 OFFER_EXPIRED
 AI_SAFETY_REFUSAL
+SUBSCRIPTION_REQUIRED
+QUOTA_EXCEEDED
 NOT_FOUND
 CONFLICT
 INTERNAL_ERROR
@@ -588,6 +609,22 @@ Response data:
 }
 ```
 
+### Subscriptions
+
+`GET /subscriptions/me`
+
+Returns current plan and daily quota limits.
+
+`POST /subscriptions/checkout`
+
+```json
+{
+  "plan": "tier_1"
+}
+```
+
+Creates a YooKassa redirect payment for `tier_1` or `tier_2` and returns provider payment metadata plus `confirmation_url`.
+
 ### AI Assistant
 
 `POST /ai/chat`
@@ -646,6 +683,9 @@ Use one PostgreSQL database with schemas per domain:
 - `search.source_observations`
 - `cart.carts`
 - `cart.cart_items`
+- `subscription.user_subscriptions`
+- `subscription.usage_counters`
+- `subscription.payments`
 - `ai.conversations`
 - `ai.messages`
 - `analytics.search_events`
@@ -660,6 +700,7 @@ Rules:
 - Store only hashed refresh tokens.
 - Store only hashed email verification codes.
 - Store privacy policy, user agreement, and cookie policy document versions with consent timestamps.
+- Store payment provider IDs and statuses separately from active subscription state.
 - Store anonymous search query events with coarse location buckets only, not exact coordinates.
 - Add Alembic migrations per backend service or a shared migration package with schema ownership clearly documented.
 
@@ -789,6 +830,23 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 3. Implement Yandex route client and response contract.
 4. Commit: `feat: add cart and routing`.
 
+### Task 6.5: Subscriptions and Usage Quotas
+
+**Files:**
+
+- Create: `services/subscriptions/app/*`
+- Create: `services/subscriptions/tests/*`
+- Create: `services/subscriptions/migrations/*`
+- Modify: `.env.example`, `docker-compose.yml`, `packages/api-contracts/*`, `docs/*`
+
+**Steps:**
+
+1. Test free, tier 1, and tier 2 daily quota behavior before implementation.
+2. Test YooKassa checkout client and checkout endpoint with fake provider adapters; do not make real payment requests in tests.
+3. Implement plan quotas, daily usage check-and-increment, `/subscriptions/me`, `/subscriptions/checkout`, YooKassa SDK adapter, payment records, and Alembic migrations.
+4. Wire `SUBSCRIPTIONS_SERVICE_URL`, `YOOKASSA_*`, and tier price settings through root `.env` and Compose only.
+5. Commit: `feat: add subscription quota foundation`.
+
 ### Task 7: AI Assistant Service
 
 **Files:**
@@ -800,9 +858,10 @@ Never log passwords, tokens, API keys, raw refresh tokens, full Authorization he
 
 1. Test refusal for diagnosis requests, prescription requests, contraindication-heavy questions, and unsafe claims.
 2. Test safe response with disclaimer and `suggested_searches`.
-3. Implement OpenRouter client using the OpenAI-compatible Python library.
-4. Add safety prompt and output validation before returning to the user.
-5. Commit: `feat: add ai assistant service`.
+3. Test subscription-required and AI quota-exceeded paths before calling OpenRouter.
+4. Implement OpenRouter client using the OpenAI-compatible Python library.
+5. Add safety prompt and output validation before returning to the user.
+6. Commit: `feat: add ai assistant service`.
 
 ### Task 8: Analytics Service
 

@@ -21,6 +21,7 @@ The public API is defined in `packages/api-contracts/openapi.yaml`. It uses Open
 - Search: suggestions, medicine search, pharmacy details.
 - Cart: read cart, add/update/delete items.
 - Routes: build a Yandex Maps route from user location to pharmacy.
+- Subscriptions: current plan, daily search/AI quota visibility, and paid-plan checkout.
 - AI Assistant: safe non-diagnostic chat response with suggested searches.
 - Analytics: anonymous frequent-query aggregates.
 - Health: liveness, readiness, Prometheus metrics.
@@ -32,6 +33,8 @@ Access tokens are RS256 JWTs with `iss`, `aud`, `sub`, `sid`, `typ`, `roles`, `s
 `POST /auth/register` requires separate `privacy_policy_accepted` and `user_agreement_accepted` fields plus a `legal_documents_version`. It starts registration and sends an email one-time code; tokens are issued only after `POST /auth/verify-email`.
 
 `POST /consents/cookie` records anonymous cookie-processing consent on first site visit. Optional analytics cookies and anonymous search aggregation should start only after the `analytics` category is accepted.
+
+`GET /subscriptions/me` returns the current paid plan and quota limits. `POST /subscriptions/checkout` creates a YooKassa redirect payment for `tier_1` or `tier_2`. Subscription enforcement is daily UTC: free users get 5 search requests and no AI requests; tier 1 gets 50 search requests and 5 AI requests; tier 2 gets unlimited search requests and 25 AI requests. API gateway and AI/search orchestration should call the internal subscription usage endpoint before executing quota-limited work.
 
 ## Validation
 

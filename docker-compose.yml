@@ -50,6 +50,7 @@ services:
       CART_SERVICE_URL: ${CART_SERVICE_URL:?required}
       AI_ASSISTANT_SERVICE_URL: ${AI_ASSISTANT_SERVICE_URL:?required}
       ANALYTICS_SERVICE_URL: ${ANALYTICS_SERVICE_URL:?required}
+      SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
     ports:
       - "${API_GATEWAY_HOST_PORT:?required}:${API_GATEWAY_CONTAINER_PORT:?required}"
     depends_on:
@@ -58,6 +59,7 @@ services:
       - cart
       - ai-assistant
       - analytics
+      - subscriptions
 
   auth:
     image: ${AUTH_IMAGE:?required}
@@ -113,6 +115,7 @@ services:
       SEARCH_DEFAULT_LIMIT: ${SEARCH_DEFAULT_LIMIT:?required}
       REF003_BASE_URL: ${REF003_BASE_URL:?required}
       ANALYTICS_SERVICE_URL: ${ANALYTICS_SERVICE_URL:?required}
+      SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
       DATABASE_URL: ${DATABASE_URL:?required}
       REDIS_URL: ${REDIS_URL:?required}
     expose:
@@ -162,6 +165,7 @@ services:
       OPENROUTER_MODEL: ${OPENROUTER_MODEL:?required}
       AI_MAX_INPUT_CHARS: ${AI_MAX_INPUT_CHARS:?required}
       SEARCH_SERVICE_URL: ${SEARCH_SERVICE_URL:?required}
+      SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
       DATABASE_URL: ${DATABASE_URL:?required}
       REDIS_URL: ${REDIS_URL:?required}
     expose:
@@ -187,6 +191,31 @@ services:
       REDIS_URL: ${REDIS_URL:?required}
     expose:
       - "${ANALYTICS_CONTAINER_PORT:?required}"
+    depends_on:
+      - postgres
+      - redis
+
+  subscriptions:
+    image: ${SUBSCRIPTIONS_IMAGE:?required}
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:?required}
+      TZ: ${TZ:?required}
+      LOG_LEVEL: ${LOG_LEVEL:?required}
+      LOG_FORMAT: ${LOG_FORMAT:?required}
+      SUBSCRIPTIONS_CONTAINER_PORT: ${SUBSCRIPTIONS_CONTAINER_PORT:?required}
+      YOOKASSA_SHOP_ID: ${YOOKASSA_SHOP_ID:?required}
+      YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:?required}
+      YOOKASSA_RETURN_URL: ${YOOKASSA_RETURN_URL:?required}
+      YOOKASSA_WEBHOOK_SECRET: ${YOOKASSA_WEBHOOK_SECRET:?required}
+      SUBSCRIPTION_TIER_1_PRICE_KOPEKS: ${SUBSCRIPTION_TIER_1_PRICE_KOPEKS:?required}
+      SUBSCRIPTION_TIER_2_PRICE_KOPEKS: ${SUBSCRIPTION_TIER_2_PRICE_KOPEKS:?required}
+      DATABASE_URL: ${DATABASE_URL:?required}
+      REDIS_URL: ${REDIS_URL:?required}
+    expose:
+      - "${SUBSCRIPTIONS_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
       - redis

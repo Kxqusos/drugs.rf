@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: drugs.rf Public API
   version: 0.1.0
-  description: Public API contract for pharmacy search, cart, route building, auth, AI assistant, and anonymous analytics.
+  description: Public API contract for pharmacy search, cart, route building, subscriptions, auth, AI assistant, and anonymous analytics.
   license:
     name: Proprietary
     identifier: LicenseRef-Proprietary
@@ -21,6 +21,8 @@ tags:
     description: User cart and selected pharmacy offers.
   - name: Routes
     description: Route building from user location to selected pharmacy.
+  - name: Subscriptions
+    description: Current plan, paid entitlements, and quota visibility.
   - name: AI Assistant
     description: Safe non-diagnostic chat suggestions and search handoff.
   - name: Analytics
@@ -350,6 +352,42 @@ paths:
               schema:
                 $ref: ./schemas/cart.yaml#/components/schemas/RouteResponseEnvelope
         "400":
+          $ref: "#/components/responses/Error"
+  /subscriptions/me:
+    get:
+      summary: Get current subscription plan and quotas
+      tags: [Subscriptions]
+      operationId: getCurrentSubscription
+      responses:
+        "200":
+          description: Current subscription and daily quota limits.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/subscription.yaml#/components/schemas/SubscriptionResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+  /subscriptions/checkout:
+    post:
+      summary: Create paid subscription checkout payment
+      tags: [Subscriptions]
+      operationId: createSubscriptionCheckout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/subscription.yaml#/components/schemas/CreateCheckoutRequest
+      responses:
+        "200":
+          description: YooKassa redirect payment created.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/subscription.yaml#/components/schemas/CheckoutResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+        "422":
           $ref: "#/components/responses/Error"
   /ai/chat:
     post:
