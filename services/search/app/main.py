@@ -125,6 +125,11 @@ def create_app(
         data = search_service.pharmacy(pharmacy_id)
         return success_response(request, data)
 
+    @app.get("/internal/offers/{offer_id}")
+    async def offer_snapshot(request: Request, offer_id: str) -> dict[str, object]:
+        data = search_service.offer_snapshot(offer_id)
+        return success_response(request, data)
+
     return app
 
 

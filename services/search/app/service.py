@@ -54,6 +54,7 @@ class SearchService:
         self.analytics_client = analytics_client
         self.clock = clock
         self.pharmacies_by_id: dict[str, dict[str, object]] = {}
+        self.offers_by_id: dict[str, dict[str, object]] = {}
 
     def search(self, query: str, lat: float, lon: float, radius_km: int | None, limit: int | None) -> dict[str, object]:
         normalized_query = normalize_query(query)
@@ -113,6 +114,17 @@ class SearchService:
             raise SearchError(404, "NOT_FOUND", "Pharmacy was not found")
         return {"pharmacy": pharmacy}
 
+    def offer_snapshot(self, offer_id: str) -> dict[str, object]:
+        offer = self.offers_by_id.get(offer_id)
+        if offer is None:
+            raise SearchError(404, "NOT_FOUND", "Offer was not found")
+        pharmacy = offer["pharmacy"]
+        return {
+            "offer_id": offer["offer_id"],
+            "pharmacy_id": pharmacy["id"],
+            "last_seen_at": offer["last_seen_at"],
+        }
+
     def suggestions(self, query: str, limit: int) -> dict[str, object]:
         normalized_query = normalize_query(query)
         if len(normalized_query) < 2:
@@ -156,6 +168,7 @@ class SearchService:
             if isinstance(result, dict) and isinstance(result.get("pharmacy"), dict):
                 pharmacy = result["pharmacy"]
                 self.pharmacies_by_id[str(pharmacy["id"])] = pharmacy
+                self.offers_by_id[str(result["offer_id"])] = result
 
 
 def normalize_query(query: str) -> str:

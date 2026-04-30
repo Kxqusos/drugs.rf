@@ -252,10 +252,36 @@ def test_pharmacy_details_return_last_seen_pharmacy_from_search():
     assert response.json()["data"]["pharmacy"]["name"] == "Аптека"
 
 
+def test_internal_offer_lookup_returns_offer_snapshot_for_cart_freshness():
+    source = FakeSourceClient(
+        "ref003",
+        offers=[_offer(source_offer_id="one", pharmacy_name="Аптека", address="Москва", lat=55.756, lon=37.618, price_kopeks=30000)],
+    )
+    client, _, _ = _client(source)
+    search_response = client.post("/search", json=_search_payload())
+    result = search_response.json()["data"]["results"][0]
+
+    response = client.get(f"/internal/offers/{result['offer_id']}")
+
+    assert response.status_code == 200
+    assert response.json()["data"]["offer_id"] == result["offer_id"]
+    assert response.json()["data"]["pharmacy_id"] == result["pharmacy"]["id"]
+    assert response.json()["data"]["last_seen_at"] == result["last_seen_at"]
+
+
 def test_pharmacy_details_returns_404_for_unknown_pharmacy():
     client, _, _ = _client(FakeSourceClient("ref003"))
 
     response = client.get("/pharmacies/00000000-0000-0000-0000-000000000001")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+def test_internal_offer_lookup_returns_404_for_unknown_offer():
+    client, _, _ = _client(FakeSourceClient("ref003"))
+
+    response = client.get("/internal/offers/00000000-0000-0000-0000-000000000001")
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NOT_FOUND"
