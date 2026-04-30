@@ -57,6 +57,17 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+a {
+  color: var(--color-primary);
+  font-weight: 750;
+  text-decoration: none;
+}
+
 svg {
   width: 20px;
   height: 20px;
@@ -105,6 +116,51 @@ svg {
   gap: 18px;
   padding: 0 32px;
   border-bottom: 1px solid var(--color-border);
+}
+
+.cookie-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--color-border);
+  background: rgba(219, 234, 254, 0.86);
+}
+
+.cookie-banner strong,
+.panel-title h2 {
+  display: block;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 850;
+}
+
+.cookie-banner p,
+.panel-title p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 550;
+}
+
+.cookie-banner button,
+.auth-form button,
+.inline-form button,
+.checkout-button,
+.row-actions button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: white;
+  font-weight: 800;
+}
+
+.cookie-banner button {
+  min-height: 40px;
+  padding: 0 16px;
 }
 
 .brand,
@@ -281,6 +337,140 @@ svg {
   color: var(--color-primary);
 }
 
+.flow-message,
+.assistant-reply,
+.empty-state,
+.route-status {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px 36px 0;
+}
+
+.auth-panel,
+.ai-panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.panel-title {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.auth-form,
+.inline-form,
+.legal-checks {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-form label,
+.legal-checks label {
+  display: grid;
+  gap: 5px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.auth-form input,
+.inline-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--color-text);
+  padding: 0 12px;
+}
+
+.legal-checks label {
+  grid-template-columns: 18px 1fr;
+  align-items: center;
+}
+
+.legal-checks input {
+  min-height: auto;
+}
+
+.auth-form button,
+.inline-form button,
+.checkout-button {
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+.auth-switcher,
+.suggestions-row,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.auth-switcher button,
+.suggestions-row button {
+  min-height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 0 12px;
+}
+
+.auth-success,
+.locked-copy {
+  margin: 0;
+  color: var(--color-health);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.locked-copy {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-warning);
+}
+
+.bot-avatar.small {
+  width: 46px;
+  height: 46px;
+  margin: 0;
+}
+
+.bot-avatar.small .bot-face {
+  width: 34px;
+  height: 24px;
+  border-radius: 11px;
+}
+
+.bot-avatar.small .bot-face span {
+  width: 6px;
+  height: 6px;
+}
+
+.checkout-button {
+  width: 100%;
+}
+
 .ai-card {
   width: calc(100% - 72px);
   min-height: 96px;
@@ -440,7 +630,7 @@ svg {
 .pharmacy-row {
   min-height: 68px;
   display: grid;
-  grid-template-columns: 48px 1fr auto auto 18px;
+  grid-template-columns: 48px 1fr auto auto minmax(118px, auto);
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
@@ -518,10 +708,14 @@ svg {
   white-space: nowrap;
 }
 
-.pharmacy-row > svg {
-  color: #64748b;
-  width: 18px;
-  height: 18px;
+.row-actions {
+  justify-content: flex-end;
+}
+
+.row-actions button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
 }
 
 .map-panel {
@@ -553,6 +747,26 @@ svg {
   position: absolute;
   display: grid;
   place-items: center;
+}
+
+.route-status {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #334155;
+}
+
+.map-panel a {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .map-pin {
@@ -685,12 +899,19 @@ svg {
   .search-field,
   .secondary-button,
   .pharmacy-row,
-  .proof-strip {
+  .proof-strip,
+  .auth-panel,
+  .ai-panel {
     background: rgba(15, 23, 42, 0.72);
   }
 
   .user-button,
-  .search-field button {
+  .search-field button,
+  .auth-form input,
+  .inline-form input,
+  .auth-switcher button,
+  .suggestions-row button,
+  .route-status {
     background: #1e293b;
   }
 
@@ -726,6 +947,7 @@ svg {
   }
 
   .hero,
+  .flow-grid,
   .categories,
   .nearby {
     padding-left: 18px;
@@ -738,6 +960,7 @@ svg {
 
   .primary-actions,
   .results-layout,
+  .flow-grid,
   .proof-strip {
     grid-template-columns: 1fr;
     flex-direction: column;
@@ -779,8 +1002,14 @@ svg {
   }
 
   .availability,
-  .pharmacy-row > svg {
+  .row-actions {
     display: none;
+  }
+
+  .cookie-banner {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px 18px;
   }
 
   .map-panel {

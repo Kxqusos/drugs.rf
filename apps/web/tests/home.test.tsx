@@ -15,4 +15,15 @@ describe("HomePage", () => {
     expect(html).toContain("Аптека №1");
     expect(html).toContain("Спросить ИИ");
   });
+
+  it("renders first-visit legal consent, auth agreements, locked AI quota, and YooKassa checkout entry", () => {
+    const html = renderToString(React.createElement(HomePage));
+
+    expect(html).toContain("Политика cookie");
+    expect(html).toContain("Политика конфиденциальности");
+    expect(html).toContain("Пользовательское соглашение");
+    expect(html).toContain("Бесплатно: 5 поисков в день");
+    expect(html).toContain("ИИ доступен после оплаты");
+    expect(html).toContain("Подключить AI через YooKassa");
+  });
 });
