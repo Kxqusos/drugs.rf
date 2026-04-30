@@ -6,7 +6,7 @@
 
 - `apps/web/`: Next.js 16.2.4 TypeScript frontend.
 - `services/api-gateway/`: public FastAPI API, response envelopes, CORS, auth middleware, request IDs.
-- `services/auth/`: registration, login, Argon2id password hashing, JWT access tokens, refresh sessions.
+- `services/auth/`: registration, legal consent capture, email code verification, login, Argon2id password hashing, JWT access tokens, refresh sessions.
 - `services/search/`: medicine search orchestration, external source clients, normalization, ranking, Redis cache.
 - `services/cart/`: selected offers, quantities, offer freshness checks, route handoff.
 - `services/ai-assistant/`: OpenRouter integration, safety policy, suggested searches.
@@ -29,4 +29,4 @@
 
 PostgreSQL 17 stores domain data with schemas per service. Redis stores cache, rate-limit counters, and short-lived runtime state. Services emit JSON logs with `request_id`, `trace_id`, `service`, `event`, and duration fields. Prometheus collects metrics, Loki stores logs, Alloy ships telemetry, and Grafana displays dashboards.
 
-Anonymous search logs may be used for "most frequent queries"; they must not include user IDs, emails, phone numbers, exact addresses, full IP addresses, or raw health descriptions.
+Cookie consent is requested immediately on first site visit and can be stored through the public consent API before authentication. Anonymous search logs may be used for "most frequent queries"; they must not include user IDs, emails, phone numbers, exact addresses, full IP addresses, or raw health descriptions.

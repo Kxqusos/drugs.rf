@@ -21,6 +21,7 @@ For real local execution, copy `.env.example` to `.env` and replace every `repla
 - Compose/runtime: `COMPOSE_PROJECT_NAME`, `ENVIRONMENT`, `TZ`.
 - Frontend/API: `WEB_*`, `NEXT_PUBLIC_API_BASE_URL`, `API_GATEWAY_*`, `CORS_ALLOWED_ORIGINS`.
 - Backend services: `AUTH_*`, `SEARCH_*`, `CART_*`, `AI_ASSISTANT_*`, `ANALYTICS_*`.
+- Email verification: `EMAIL_VERIFICATION_*`, `SMTP_*`.
 - External APIs: `OPENROUTER_*`, `YANDEX_MAPS_*`, `REF003_BASE_URL`.
 - Storage: `POSTGRES_*`, `DATABASE_URL`, `REDIS_*`, `REDIS_URL`.
 - Observability: `PROMETHEUS_*`, `LOKI_*`, `ALLOY_*`, `GRAFANA_*`, `LOG_LEVEL`, `LOG_FORMAT`.

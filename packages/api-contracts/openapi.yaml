@@ -12,7 +12,9 @@ security:
   - bearerAuth: []
 tags:
   - name: Auth
-    description: Registration, login, refresh sessions, logout, and current user.
+    description: Registration, email verification, login, refresh sessions, logout, and current user.
+  - name: Consent
+    description: Privacy, user agreement, and cookie-processing consent.
   - name: Search
     description: Medicine suggestions, pharmacy offer search, and pharmacy details.
   - name: Cart
@@ -28,7 +30,7 @@ tags:
 paths:
   /auth/register:
     post:
-      summary: Register user
+      summary: Start user registration
       tags: [Auth]
       security: []
       operationId: registerUser
@@ -40,14 +42,60 @@ paths:
               $ref: ./schemas/auth.yaml#/components/schemas/RegisterRequest
       responses:
         "201":
-          description: User registered.
+          description: Registration started and email verification code sent.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/auth.yaml#/components/schemas/RegistrationStartedResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /auth/verify-email:
+    post:
+      summary: Verify registration email
+      tags: [Auth]
+      security: []
+      operationId: verifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/auth.yaml#/components/schemas/VerifyEmailRequest
+      responses:
+        "200":
+          description: Email verified and session issued.
           content:
             application/json:
               schema:
                 $ref: ./schemas/auth.yaml#/components/schemas/AuthResponseEnvelope
         "400":
           $ref: "#/components/responses/Error"
-        "409":
+        "401":
+          $ref: "#/components/responses/Error"
+  /auth/resend-verification-code:
+    post:
+      summary: Resend email verification code
+      tags: [Auth]
+      security: []
+      operationId: resendVerificationCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/auth.yaml#/components/schemas/ResendEmailVerificationRequest
+      responses:
+        "200":
+          description: New one-time code sent when the email is pending verification.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/auth.yaml#/components/schemas/RegistrationStartedResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
           $ref: "#/components/responses/Error"
   /auth/login:
     post:
@@ -108,6 +156,27 @@ paths:
               schema:
                 $ref: ./schemas/auth.yaml#/components/schemas/UserResponseEnvelope
         "401":
+          $ref: "#/components/responses/Error"
+  /consents/cookie:
+    post:
+      summary: Accept cookie processing policy
+      tags: [Consent]
+      security: []
+      operationId: acceptCookiePolicy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/consent.yaml#/components/schemas/CookieConsentRequest
+      responses:
+        "201":
+          description: Cookie consent recorded.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/consent.yaml#/components/schemas/CookieConsentResponseEnvelope
+        "400":
           $ref: "#/components/responses/Error"
   /search/suggestions:
     get:

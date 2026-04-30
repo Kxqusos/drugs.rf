@@ -16,7 +16,8 @@ The public API is defined in `packages/api-contracts/openapi.yaml`. It uses Open
 
 ## Domains
 
-- Auth: registration, login, refresh, logout, current user.
+- Auth: registration, one-time email verification code, login, refresh, logout, current user.
+- Consent: first-visit cookie-processing consent.
 - Search: suggestions, medicine search, pharmacy details.
 - Cart: read cart, add/update/delete items.
 - Routes: build a Yandex Maps route from user location to pharmacy.
@@ -27,6 +28,10 @@ The public API is defined in `packages/api-contracts/openapi.yaml`. It uses Open
 ## Token Contract
 
 Access tokens are RS256 JWTs with `iss`, `aud`, `sub`, `sid`, `typ`, `roles`, `scope`, `iat`, `nbf`, `exp`, and `jti` claims. Refresh tokens are opaque `drf_rt_<base64url_32_bytes>` values stored server-side only as Argon2id hashes and rotated on refresh.
+
+`POST /auth/register` requires separate `privacy_policy_accepted` and `user_agreement_accepted` fields plus a `legal_documents_version`. It starts registration and sends an email one-time code; tokens are issued only after `POST /auth/verify-email`.
+
+`POST /consents/cookie` records anonymous cookie-processing consent on first site visit. Optional analytics cookies and anonymous search aggregation should start only after the `analytics` category is accepted.
 
 ## Validation
 
