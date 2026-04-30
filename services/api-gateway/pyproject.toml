@@ -1,0 +1,22 @@
+[project]
+name = "drugs-rf-api-gateway"
+version = "0.1.0"
+description = "Public API gateway for drugs.rf."
+requires-python = ">=3.14"
+dependencies = [
+  "fastapi>=0.124.0",
+  "httpx>=0.28.0",
+  "pydantic-settings>=2.12.0",
+  "uvicorn[standard]>=0.38.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.0.0",
+  "pytest-asyncio>=1.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
