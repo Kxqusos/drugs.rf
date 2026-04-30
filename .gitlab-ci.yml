@@ -1,0 +1,87 @@
+stages:
+  - lint
+  - test
+  - build
+  - compose-config
+  - security-scan
+  - e2e
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH
+
+lint:api-contracts:
+  stage: lint
+  image: node:24-alpine
+  script:
+    - npx --yes @redocly/cli lint packages/api-contracts/openapi.yaml
+
+lint:infra-config:
+  stage: lint
+  image: python:3.14-slim
+  script:
+    - python -m unittest tests.test_infra_config
+
+test:web:
+  stage: test
+  image: node:24-alpine
+  cache:
+    key:
+      files:
+        - apps/web/package-lock.json
+    paths:
+      - apps/web/.npm/
+  script:
+    - cd apps/web
+    - npm ci --cache .npm --prefer-offline
+    - npm test
+    - npm run typecheck
+
+test:services:
+  stage: test
+  image: ghcr.io/astral-sh/uv:python3.14-bookworm-slim
+  variables:
+    UV_CACHE_DIR: .uv-cache
+  cache:
+    key: uv-${CI_COMMIT_REF_SLUG}
+    paths:
+      - .uv-cache/
+  script:
+    - |
+      for service in services/auth services/search services/cart services/subscriptions services/ai-assistant services/analytics services/api-gateway; do
+        echo "Testing ${service}"
+        cd "${CI_PROJECT_DIR}/${service}"
+        uv sync --locked
+        uv run pytest
+      done
+
+build:web:
+  stage: build
+  image: node:24-alpine
+  script:
+    - cd apps/web
+    - npm ci
+    - npm run build
+
+compose:config:
+  stage: compose-config
+  image: docker:29-cli
+  script:
+    - docker compose --env-file .env.example config
+
+security:filesystem:
+  stage: security-scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  script:
+    - trivy fs --exit-code 0 --severity HIGH,CRITICAL --skip-dirs apps/web/node_modules --skip-dirs apps/web/.next .
+
+e2e:smoke:
+  stage: e2e
+  image: node:24-alpine
+  script:
+    - cd apps/web
+    - npm ci
+    - npm run build

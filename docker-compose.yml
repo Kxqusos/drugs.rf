@@ -10,9 +10,11 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:?required}
       NGINX_CONTAINER_PORT: ${NGINX_CONTAINER_PORT:?required}
       WEB_SERVICE_URL: ${WEB_SERVICE_URL:?required}
-      API_PUBLIC_BASE_URL: ${API_PUBLIC_BASE_URL:?required}
+      API_GATEWAY_SERVICE_URL: ${API_GATEWAY_SERVICE_URL:?required}
     ports:
       - "${NGINX_HOST_PORT:?required}:${NGINX_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
     depends_on:
       - web
       - api-gateway
@@ -261,8 +263,21 @@ services:
       ENVIRONMENT: ${ENVIRONMENT:?required}
       TZ: ${TZ:?required}
       PROMETHEUS_CONTAINER_PORT: ${PROMETHEUS_CONTAINER_PORT:?required}
+      API_GATEWAY_METRICS_TARGET: ${API_GATEWAY_METRICS_TARGET:?required}
+      AUTH_METRICS_TARGET: ${AUTH_METRICS_TARGET:?required}
+      SEARCH_METRICS_TARGET: ${SEARCH_METRICS_TARGET:?required}
+      CART_METRICS_TARGET: ${CART_METRICS_TARGET:?required}
+      AI_ASSISTANT_METRICS_TARGET: ${AI_ASSISTANT_METRICS_TARGET:?required}
+      ANALYTICS_METRICS_TARGET: ${ANALYTICS_METRICS_TARGET:?required}
+      SUBSCRIPTIONS_METRICS_TARGET: ${SUBSCRIPTIONS_METRICS_TARGET:?required}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.listen-address=0.0.0.0:${PROMETHEUS_CONTAINER_PORT:?required}
+      - --config.expand-env
     ports:
       - "${PROMETHEUS_HOST_PORT:?required}:${PROMETHEUS_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     depends_on:
       - api-gateway
 
@@ -275,8 +290,13 @@ services:
       ENVIRONMENT: ${ENVIRONMENT:?required}
       TZ: ${TZ:?required}
       LOKI_CONTAINER_PORT: ${LOKI_CONTAINER_PORT:?required}
+    command:
+      - -config.file=/etc/loki/loki.yml
+      - -config.expand-env=true
     ports:
       - "${LOKI_HOST_PORT:?required}:${LOKI_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/loki/loki.yml:/etc/loki/loki.yml:ro
 
   alloy:
     image: ${ALLOY_IMAGE:?required}
@@ -288,6 +308,13 @@ services:
       TZ: ${TZ:?required}
       LOG_LEVEL: ${LOG_LEVEL:?required}
       LOKI_SERVICE_URL: ${LOKI_SERVICE_URL:?required}
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --server.http.listen-addr=0.0.0.0:12345
+    volumes:
+      - ./infra/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     depends_on:
       - loki
 
@@ -302,6 +329,9 @@ services:
       TZ: ${TZ:?required}
     ports:
       - "${GRAFANA_HOST_PORT:?required}:${GRAFANA_CONTAINER_PORT:?required}"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards:ro
     depends_on:
       - prometheus
       - loki
