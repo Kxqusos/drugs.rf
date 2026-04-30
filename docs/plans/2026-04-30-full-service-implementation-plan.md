@@ -536,11 +536,7 @@ Response data:
 ```json
 {
   "conversation_id": "uuid-or-null",
-  "message": "Болит горло, что можно без рецепта?",
-  "location": {
-    "lat": 55.755864,
-    "lon": 37.617698
-  }
+  "message": "Болит горло, что можно без рецепта?"
 }
 ```
 

@@ -1,0 +1,61 @@
+components:
+  schemas:
+    SuggestedSearch:
+      type: object
+      required: [label, query]
+      properties:
+        label:
+          type: string
+        query:
+          type: string
+          minLength: 2
+          maxLength: 200
+    AiSafety:
+      type: object
+      required: [diagnosis_detected, refused]
+      properties:
+        diagnosis_detected:
+          type: boolean
+        refused:
+          type: boolean
+    AiChatRequest:
+      type: object
+      required: [message]
+      properties:
+        conversation_id:
+          type:
+            - string
+            - "null"
+          format: uuid
+        message:
+          type: string
+          minLength: 2
+          maxLength: 2000
+    AiChatData:
+      type: object
+      required: [conversation_id, reply, disclaimer, suggested_searches, safety]
+      properties:
+        conversation_id:
+          type: string
+          format: uuid
+        reply:
+          type: string
+        disclaimer:
+          type: string
+        suggested_searches:
+          type: array
+          items:
+            $ref: "#/components/schemas/SuggestedSearch"
+        safety:
+          $ref: "#/components/schemas/AiSafety"
+    AiChatResponseEnvelope:
+      type: object
+      required: [success, data, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          $ref: "#/components/schemas/AiChatData"
+        meta:
+          $ref: ./common.yaml#/components/schemas/Meta

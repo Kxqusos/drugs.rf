@@ -1,0 +1,401 @@
+openapi: 3.1.0
+info:
+  title: drugs.rf Public API
+  version: 0.1.0
+  description: Public API contract for pharmacy search, cart, route building, auth, AI assistant, and anonymous analytics.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+    description: Registration, login, refresh sessions, logout, and current user.
+  - name: Search
+    description: Medicine suggestions, pharmacy offer search, and pharmacy details.
+  - name: Cart
+    description: User cart and selected pharmacy offers.
+  - name: Routes
+    description: Route building from user location to selected pharmacy.
+  - name: AI Assistant
+    description: Safe non-diagnostic chat suggestions and search handoff.
+  - name: Analytics
+    description: Anonymous aggregate search analytics.
+  - name: Health
+    description: Service health checks and Prometheus metrics.
+paths:
+  /auth/register:
+    post:
+      summary: Register user
+      tags: [Auth]
+      security: []
+      operationId: registerUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/auth.yaml#/components/schemas/RegisterRequest
+      responses:
+        "201":
+          description: User registered.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/auth.yaml#/components/schemas/AuthResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /auth/login:
+    post:
+      summary: Log in user
+      tags: [Auth]
+      security: []
+      operationId: loginUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/auth.yaml#/components/schemas/LoginRequest
+      responses:
+        "200":
+          description: User logged in.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/auth.yaml#/components/schemas/AuthResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+  /auth/refresh:
+    post:
+      summary: Refresh session
+      tags: [Auth]
+      security: []
+      operationId: refreshSession
+      responses:
+        "200":
+          description: Access token refreshed and refresh cookie rotated.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/auth.yaml#/components/schemas/AuthResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+  /auth/logout:
+    post:
+      summary: Log out user
+      tags: [Auth]
+      operationId: logoutUser
+      responses:
+        "204":
+          description: Session revoked and cookies cleared.
+        "401":
+          $ref: "#/components/responses/Error"
+  /auth/me:
+    get:
+      summary: Get current user
+      tags: [Auth]
+      operationId: getCurrentUser
+      responses:
+        "200":
+          description: Current user.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/auth.yaml#/components/schemas/UserResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+  /search/suggestions:
+    get:
+      summary: Get search suggestions
+      tags: [Search]
+      security: []
+      operationId: getSearchSuggestions
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 2
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 8
+      responses:
+        "200":
+          description: Search suggestions.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/search.yaml#/components/schemas/SuggestionsResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+  /search:
+    post:
+      summary: Search medicine offers
+      tags: [Search]
+      security: []
+      operationId: searchMedicineOffers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/search.yaml#/components/schemas/SearchRequest
+      responses:
+        "200":
+          description: Up to 10 ranked pharmacy offers.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/search.yaml#/components/schemas/SearchResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /pharmacies/{pharmacy_id}:
+    get:
+      summary: Get pharmacy details
+      tags: [Search]
+      security: []
+      operationId: getPharmacy
+      parameters:
+        - name: pharmacy_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Pharmacy details.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/search.yaml#/components/schemas/PharmacyResponseEnvelope
+        "404":
+          $ref: "#/components/responses/Error"
+  /cart:
+    get:
+      summary: Get cart
+      tags: [Cart]
+      operationId: getCart
+      responses:
+        "200":
+          description: Current user cart.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/cart.yaml#/components/schemas/CartResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+  /cart/items:
+    post:
+      summary: Add cart item
+      tags: [Cart]
+      operationId: addCartItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/cart.yaml#/components/schemas/AddCartItemRequest
+      responses:
+        "201":
+          description: Cart item added.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/cart.yaml#/components/schemas/CartResponseEnvelope
+        "401":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+  /cart/items/{item_id}:
+    patch:
+      summary: Update cart item
+      tags: [Cart]
+      operationId: updateCartItem
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/cart.yaml#/components/schemas/UpdateCartItemRequest
+      responses:
+        "200":
+          description: Cart item updated.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/cart.yaml#/components/schemas/CartResponseEnvelope
+        "404":
+          $ref: "#/components/responses/Error"
+    delete:
+      summary: Delete cart item
+      tags: [Cart]
+      operationId: deleteCartItem
+      parameters:
+        - name: item_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "204":
+          description: Cart item removed.
+        "404":
+          $ref: "#/components/responses/Error"
+  /routes:
+    post:
+      summary: Build route
+      tags: [Routes]
+      operationId: buildRoute
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/cart.yaml#/components/schemas/RouteRequest
+      responses:
+        "200":
+          description: Route summary and map link.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/cart.yaml#/components/schemas/RouteResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+  /ai/chat:
+    post:
+      summary: Chat with AI assistant
+      tags: [AI Assistant]
+      operationId: chatWithAssistant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./schemas/ai.yaml#/components/schemas/AiChatRequest
+      responses:
+        "200":
+          description: Safe assistant response.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/ai.yaml#/components/schemas/AiChatResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+        "422":
+          $ref: "#/components/responses/Error"
+  /analytics/frequent-queries:
+    get:
+      summary: Get frequent queries
+      tags: [Analytics]
+      security: []
+      operationId: getFrequentQueries
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        "200":
+          description: Anonymous aggregate query popularity.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/search.yaml#/components/schemas/FrequentQueriesResponseEnvelope
+        "400":
+          $ref: "#/components/responses/Error"
+  /health/live:
+    get:
+      summary: Get liveness health
+      tags: [Health]
+      security: []
+      operationId: liveHealth
+      responses:
+        "200":
+          description: Process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/common.yaml#/components/schemas/HealthResponse
+        "503":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /health/ready:
+    get:
+      summary: Get readiness health
+      tags: [Health]
+      security: []
+      operationId: readyHealth
+      responses:
+        "200":
+          description: Process can serve traffic.
+          content:
+            application/json:
+              schema:
+                $ref: ./schemas/common.yaml#/components/schemas/HealthResponse
+        "503":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+  /metrics:
+    get:
+      summary: Get Prometheus metrics
+      tags: [Health]
+      security: []
+      operationId: getMetrics
+      responses:
+        "200":
+          description: Prometheus metrics.
+          content:
+            text/plain:
+              schema:
+                type: string
+        "503":
+          description: Metrics endpoint is unavailable.
+          content:
+            text/plain:
+              schema:
+                type: string
+        "429":
+          description: Metrics request was rate limited.
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Error:
+      description: Error response envelope.
+      content:
+        application/json:
+          schema:
+            $ref: ./schemas/common.yaml#/components/schemas/ErrorEnvelope
