@@ -409,7 +409,11 @@ paths:
                 $ref: ./schemas/ai.yaml#/components/schemas/AiChatResponseEnvelope
         "400":
           $ref: "#/components/responses/Error"
+        "402":
+          $ref: "#/components/responses/Error"
         "422":
+          $ref: "#/components/responses/Error"
+        "429":
           $ref: "#/components/responses/Error"
   /analytics/frequent-queries:
     get:
