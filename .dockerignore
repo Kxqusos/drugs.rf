@@ -1,0 +1,9 @@
+.git
+.pytest_cache
+.uv-cache
+**/.next
+**/.venv
+**/__pycache__
+**/node_modules
+*.pyc
+*.pyo

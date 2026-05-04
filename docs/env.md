@@ -15,6 +15,11 @@ docker compose --env-file .env.example config
 ```
 
 For real local execution, copy `.env.example` to `.env` and replace every `replace_me`.
+First-party application images are built locally by Compose. Rebuild them after source changes:
+
+```bash
+docker compose --env-file .env up --build
+```
 
 ## Variable Groups
 

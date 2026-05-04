@@ -21,6 +21,9 @@ services:
 
   web:
     image: ${WEB_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
     env_file:
       - path: .env
         required: false
@@ -30,12 +33,18 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:?required}
       LOG_FORMAT: ${LOG_FORMAT:?required}
       WEB_CONTAINER_PORT: ${WEB_CONTAINER_PORT:?required}
+      PORT: ${WEB_CONTAINER_PORT:?required}
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?required}
     expose:
       - "${WEB_CONTAINER_PORT:?required}"
 
   api-gateway:
     image: ${API_GATEWAY_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/api-gateway
     env_file:
       - path: .env
         required: false
@@ -55,6 +64,14 @@ services:
       SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
     ports:
       - "${API_GATEWAY_HOST_PORT:?required}:${API_GATEWAY_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${API_GATEWAY_CONTAINER_PORT:?required}"
     depends_on:
       - auth
       - search
@@ -65,6 +82,11 @@ services:
 
   auth:
     image: ${AUTH_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/auth
     env_file:
       - path: .env
         required: false
@@ -97,12 +119,25 @@ services:
       REDIS_URL: ${REDIS_URL:?required}
     expose:
       - "${AUTH_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${AUTH_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
       - redis
 
   search:
     image: ${SEARCH_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/search
     env_file:
       - path: .env
         required: false
@@ -122,6 +157,14 @@ services:
       REDIS_URL: ${REDIS_URL:?required}
     expose:
       - "${SEARCH_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${SEARCH_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
       - redis
@@ -129,6 +172,11 @@ services:
 
   cart:
     image: ${CART_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/cart
     env_file:
       - path: .env
         required: false
@@ -146,6 +194,14 @@ services:
       REDIS_URL: ${REDIS_URL:?required}
     expose:
       - "${CART_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${CART_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
       - redis
@@ -153,6 +209,11 @@ services:
 
   ai-assistant:
     image: ${AI_ASSISTANT_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/ai-assistant
     env_file:
       - path: .env
         required: false
@@ -172,6 +233,14 @@ services:
       REDIS_URL: ${REDIS_URL:?required}
     expose:
       - "${AI_ASSISTANT_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${AI_ASSISTANT_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
       - redis
@@ -179,6 +248,11 @@ services:
 
   analytics:
     image: ${ANALYTICS_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/analytics
     env_file:
       - path: .env
         required: false
@@ -193,12 +267,25 @@ services:
       REDIS_URL: ${REDIS_URL:?required}
     expose:
       - "${ANALYTICS_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "${ANALYTICS_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
       - redis
 
   subscriptions:
     image: ${SUBSCRIPTIONS_IMAGE:?required}
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+      args:
+        SERVICE_DIR: services/subscriptions
     env_file:
       - path: .env
         required: false
@@ -217,6 +304,14 @@ services:
       DATABASE_URL: ${DATABASE_URL:?required}
       REDIS_URL: ${REDIS_URL:?required}
     expose:
+      - "${SUBSCRIPTIONS_CONTAINER_PORT:?required}"
+    command:
+      - uvicorn
+      - app.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
       - "${SUBSCRIPTIONS_CONTAINER_PORT:?required}"
     depends_on:
       - postgres
