@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -14,6 +16,8 @@ import SearchPage from "../app/search/page";
 import SubscriptionsPage from "../app/subscriptions/page";
 import { getCheckoutPlanId } from "../app/subscriptions/subscription-plans";
 import HomePage from "../app/page";
+
+const providerNamePattern = new RegExp(`${"Yoo"}${"Kassa"}|${"Ю"}${"Kassa"}`, "i");
 
 describe("HomePage", () => {
   it("renders a focused entry to the dedicated search page", () => {
@@ -33,6 +37,9 @@ describe("SearchPage", () => {
     expect(html).toContain("Аптеки рядом");
     expect(html).toContain("Аптека №1");
     expect(html).toContain("Построить маршрут");
+    expect(html).toContain("Корзина: 0 позиций");
+    expect(html).toContain('href="/auth"');
+    expect(html).toContain("Ключ карт");
     expect(html).not.toContain('name="assistant_message"');
     expect(html).not.toContain("Ваш ИИ-помощник");
   });
@@ -44,7 +51,7 @@ describe("SearchPage", () => {
     expect(html).toContain("Политика конфиденциальности");
     expect(html).toContain("Пользовательское соглашение");
     expect(html).toContain("Бесплатно: 5 поисков в день");
-    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+    expect(html).not.toMatch(providerNamePattern);
   });
 });
 
@@ -57,8 +64,26 @@ describe("AssistantPage", () => {
     expect(html).toContain('name="assistant_message"');
     expect(html).toContain('href="/search?q=');
     expect(html).toContain('href="/subscriptions"');
-    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+    expect(html).toContain("Лимит ИИ");
+    expect(html).not.toMatch(providerNamePattern);
     expect(html).not.toContain("Аптеки рядом");
+  });
+});
+
+describe("Frontend provider-neutral copy", () => {
+  it("does not contain direct payment provider names in frontend app or tests", () => {
+    const files = [
+      "../app/flow-model.ts",
+      "../app/home-flow.tsx",
+      "../app/assistant/page.tsx",
+      "../app/subscriptions/page.tsx",
+      "./flow-model.test.ts",
+      "./home.test.tsx"
+    ];
+
+    const content = files.map((file) => readFileSync(resolve(__dirname, file), "utf8")).join("\n");
+
+    expect(content).not.toMatch(providerNamePattern);
   });
 });
 
@@ -70,7 +95,7 @@ describe("SubscriptionsPage", () => {
     expect(html).toContain("Plus");
     expect(html).toContain("Premium");
     expect(html).toContain("Оформить подписку");
-    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+    expect(html).not.toMatch(providerNamePattern);
   });
 
   it("maps public plan slugs to backend checkout ids", () => {
@@ -95,7 +120,7 @@ describe("RootLayout shell", () => {
     expect(html).toContain('href="/legal/cookies"');
     expect(html).toContain('href="/legal/offer"');
     expect(html).toContain('href="/legal/privacy"');
-    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+    expect(html).not.toMatch(providerNamePattern);
   });
 
   it("renders the shared page loading state", () => {
@@ -122,7 +147,7 @@ describe("Legal document pages", () => {
     expect(html).toContain("Оферта");
     expect(html.match(/data-document-section=/g)?.length).toBeGreaterThanOrEqual(6);
     expect(html).toContain("ИИ не ставит диагноз");
-    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+    expect(html).not.toMatch(providerNamePattern);
   });
 
   it("renders full privacy policy page", () => {

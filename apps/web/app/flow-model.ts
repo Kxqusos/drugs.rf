@@ -142,7 +142,7 @@ export function createInitialFlowState(): FlowState {
     checkout: {
       status: "idle",
       url: null,
-      message: "Оформление подписки через YooKassa."
+      message: "Оформление подписки через платежный сценарий."
     }
   };
 }
@@ -266,7 +266,7 @@ export function updateFlowState(state: FlowState, event: FlowEvent): FlowState {
     case "checkoutReady":
       return {
         ...state,
-        checkout: { status: "ready", url: event.url, message: "Ссылка YooKassa готова." }
+        checkout: { status: "ready", url: event.url, message: "Ссылка на оплату готова." }
       };
     case "checkoutFailed":
       return {

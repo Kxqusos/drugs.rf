@@ -34,7 +34,7 @@ describe("flow api client", () => {
       }
 
       if (path === "/api/v1/subscriptions/checkout") {
-        return okJson({ data: { confirmation_url: "https://yookassa.test/pay" } });
+        return okJson({ data: { confirmation_url: "https://pay.example.test/checkout" } });
       }
 
       return okJson({ data: {} });
@@ -82,7 +82,7 @@ describe("flow state", () => {
     state = updateFlowState(state, { type: "routeBuilt", mapUrl: "https://maps.test/route" });
     state = updateFlowState(state, { type: "aiSuggestedSearch", query: "цетрин" });
     state = updateFlowState(state, { type: "quotaExceeded", feature: "ai" });
-    state = updateFlowState(state, { type: "checkoutReady", url: "https://yookassa.test/pay" });
+    state = updateFlowState(state, { type: "checkoutReady", url: "https://pay.example.test/checkout" });
 
     expect(state.cookieConsent.status).toBe("accepted");
     expect(state.auth.step).toBe("authenticated");
@@ -92,7 +92,7 @@ describe("flow state", () => {
     expect(state.cart.items).toEqual(["offer-1"]);
     expect(state.route.mapUrl).toBe("https://maps.test/route");
     expect(state.subscription.message).toContain("Лимит ИИ");
-    expect(state.checkout.url).toBe("https://yookassa.test/pay");
+    expect(state.checkout.url).toBe("https://pay.example.test/checkout");
   });
 
   it("uses an explicit empty state when search returns no offers", () => {

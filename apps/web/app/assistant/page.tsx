@@ -24,6 +24,14 @@ export default function AssistantPage() {
 
       <AssistantPageClient />
 
+      <section className="assistant-quota">
+        <h2>Лимит ИИ</h2>
+        <p>В бесплатном режиме ИИ-подсказки ограничены. Plus и Premium открывают дневной лимит для чата и быстрых переходов в поиск.</p>
+        <Link className="primary-button interactive-lift" href="/subscriptions">
+          Оформить подписку
+        </Link>
+      </section>
+
       <section className="assistant-safety">
         <h2>Границы ответа</h2>
         <p>При тревожных симптомах, беременности, хронических заболеваниях или приеме рецептурных препаратов обратитесь к врачу.</p>

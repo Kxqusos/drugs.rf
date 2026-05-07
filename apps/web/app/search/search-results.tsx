@@ -45,14 +45,26 @@ export const fallbackOffers: Offer[] = [
 
 type SearchResultsProps = {
   offers?: Offer[];
+  cartCount?: number;
+  routeMessage?: string;
+  yandexApiKey?: string;
+  onAddCartItem?: (offer: Offer) => void;
+  onBuildRoute?: (offer: Offer) => void;
 };
 
-export default function SearchResults({ offers = fallbackOffers }: SearchResultsProps) {
+export default function SearchResults({
+  offers = fallbackOffers,
+  cartCount = 0,
+  routeMessage = "Выберите аптеку, чтобы построить маршрут.",
+  yandexApiKey,
+  onAddCartItem,
+  onBuildRoute
+}: SearchResultsProps) {
   return (
     <section className="search-results" aria-labelledby="nearby-title">
       <div className="section-title">
         <h2 id="nearby-title">Аптеки рядом</h2>
-        <span>Показаны ближайшие 10 предложений при наличии данных.</span>
+        <span>{`Корзина: ${cartCount} позиций`}</span>
       </div>
 
       <div className="search-results-grid">
@@ -72,11 +84,11 @@ export default function SearchResults({ offers = fallbackOffers }: SearchResults
               <span className="availability">{offer.availability === "low_stock" ? "Мало" : "В наличии"}</span>
               <span className="price">{formatPrice(offer.price_kopeks)}</span>
               <span className="row-actions">
-                <button type="button">
+                <button type="button" onClick={() => onAddCartItem?.(offer)}>
                   <ShoppingCart aria-hidden="true" size={15} />
                   В корзину
                 </button>
-                <button type="button">
+                <button type="button" onClick={() => onBuildRoute?.(offer)}>
                   <Route aria-hidden="true" size={15} />
                   Построить маршрут
                 </button>
@@ -91,7 +103,9 @@ export default function SearchResults({ offers = fallbackOffers }: SearchResults
           <span className="map-pin pin-b">✚</span>
           <span className="map-pin pin-c">✚</span>
           <span className="user-pin" />
-          <span className="route-status">Выберите аптеку, чтобы построить маршрут.</span>
+          <span className="route-status">
+            Ключ карт {yandexApiKey ? "настроен" : "не задан"} · {routeMessage}
+          </span>
         </div>
       </div>
     </section>

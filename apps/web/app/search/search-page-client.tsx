@@ -1,8 +1,18 @@
 "use client";
 
 import { LocateFixed, Search } from "lucide-react";
-import { useState } from "react";
-import SearchResults from "./search-results";
+import Link from "next/link";
+import { FormEvent, useMemo, useState } from "react";
+import {
+  Coordinates,
+  Offer,
+  addCartItem,
+  buildRoute,
+  createInitialFlowState,
+  searchOffers,
+  updateFlowState
+} from "../flow-model";
+import SearchResults, { fallbackOffers } from "./search-results";
 
 const categories = [
   { label: "простуда", query: "парацетамол" },
@@ -13,14 +23,88 @@ const categories = [
 
 type SearchPageClientProps = {
   initialQuery?: string;
+  yandexApiKey?: string;
 };
 
-export default function SearchPageClient({ initialQuery = "цетрин" }: SearchPageClientProps) {
+const defaultLocation: Coordinates = { lat: 47.222078, lon: 39.720349 };
+
+export default function SearchPageClient({ initialQuery = "цетрин", yandexApiKey }: SearchPageClientProps) {
+  const [flow, setFlow] = useState(createInitialFlowState);
   const [query, setQuery] = useState(initialQuery);
+  const [offers, setOffers] = useState<Offer[]>(fallbackOffers);
   const [locationLabel, setLocationLabel] = useState("Геолокация не запрошена");
+  const cartCount = useMemo(() => flow.cart.items.length, [flow.cart.items.length]);
 
   function onLocate() {
-    setLocationLabel("Геолокация будет запрошена браузером");
+    if (!navigator.geolocation) {
+      setLocationLabel("Геолокация недоступна");
+      setFlow((state) => updateFlowState(state, { type: "locationDenied" }));
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocationLabel("Геолокация определена");
+        setFlow((state) =>
+          updateFlowState(state, {
+            type: "locationReady",
+            location: { lat: position.coords.latitude, lon: position.coords.longitude }
+          })
+        );
+      },
+      () => {
+        setLocationLabel("Геолокация недоступна");
+        setFlow((state) => updateFlowState(state, { type: "locationDenied" }));
+      }
+    );
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmedQuery = query.trim();
+
+    if (trimmedQuery.length < 2) {
+      setFlow((state) => updateFlowState(state, { type: "searchFailed", message: "Введите минимум 2 символа." }));
+      return;
+    }
+
+    if (flow.auth.step !== "authenticated") {
+      setFlow((state) => updateFlowState(state, { type: "searchFailed", message: "Войдите, чтобы искать лекарства рядом." }));
+      return;
+    }
+
+    setFlow((state) => updateFlowState(state, { type: "searchLoading", query: trimmedQuery }));
+
+    try {
+      const results = await searchOffers(fetch, trimmedQuery, flow.location.coordinates ?? defaultLocation);
+      setOffers(results);
+      setFlow((state) => updateFlowState(state, { type: "searchLoaded", query: trimmedQuery, resultCount: results.length }));
+    } catch {
+      setOffers(fallbackOffers);
+      setFlow((state) =>
+        updateFlowState(state, { type: "searchFailed", message: "Поиск временно недоступен. Показаны демо-предложения." })
+      );
+    }
+  }
+
+  async function onAddCartItem(offer: Offer) {
+    try {
+      await addCartItem(fetch, offer.offer_id);
+    } finally {
+      setFlow((state) => updateFlowState(state, { type: "cartItemAdded", offerId: offer.offer_id }));
+    }
+  }
+
+  async function onBuildRoute(offer: Offer) {
+    try {
+      const route = await buildRoute(fetch, offer.pharmacy.id, flow.location.coordinates ?? defaultLocation);
+      setFlow((state) => updateFlowState(state, { type: "routeBuilt", mapUrl: route.map_url }));
+    } catch {
+      setFlow((state) => ({
+        ...state,
+        route: { ...state.route, status: "error", message: "Маршрут временно недоступен." }
+      }));
+    }
   }
 
   return (
@@ -32,7 +116,7 @@ export default function SearchPageClient({ initialQuery = "цетрин" }: Sear
           <p>Введите препарат, разрешите геолокацию и сравните ближайшие аптеки с наличием, ценой и маршрутом.</p>
         </div>
 
-        <form className="search-panel" action="/search">
+        <form className="search-panel" action="/search" onSubmit={onSubmit}>
           <label className="search-field">
             <Search aria-hidden="true" size={20} />
             <span className="sr-only">Название препарата</span>
@@ -57,8 +141,11 @@ export default function SearchPageClient({ initialQuery = "цетрин" }: Sear
           </div>
 
           <p className="flow-message">
-            Бесплатно: 5 поисков в день. Для сохранения корзины и маршрутов войдите в аккаунт.
+            Бесплатно: 5 поисков в день. {flow.search.message}
           </p>
+          <Link className="auth-inline-link" href="/auth">
+            Войти для поиска, корзины и маршрутов
+          </Link>
           <p className="auth-legal-links">
             <a href="/legal/cookies">Политика cookie</a>
             <a href="/legal/privacy">Политика конфиденциальности</a>
@@ -81,7 +168,14 @@ export default function SearchPageClient({ initialQuery = "цетрин" }: Sear
       </section>
 
       <div className="page-grid search-results-shell">
-        <SearchResults />
+        <SearchResults
+          cartCount={cartCount}
+          offers={offers}
+          routeMessage={flow.route.message}
+          yandexApiKey={yandexApiKey}
+          onAddCartItem={onAddCartItem}
+          onBuildRoute={onBuildRoute}
+        />
       </div>
     </main>
   );

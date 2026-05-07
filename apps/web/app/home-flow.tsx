@@ -213,7 +213,7 @@ export default function HomeFlow() {
       setFlow((state) =>
         updateFlowState(state, {
           type: "checkoutFailed",
-          message: "Не удалось получить ссылку YooKassa. Попробуйте позже."
+          message: "Не удалось получить ссылку на оплату. Попробуйте позже."
         })
       );
     }
@@ -337,9 +337,9 @@ export default function HomeFlow() {
             </div>
 
             <button className="checkout-button" type="button" onClick={onCheckout}>
-              Подключить AI через YooKassa
+              Оформить подписку на ИИ
             </button>
-            {flow.checkout.url ? <a href={flow.checkout.url}>Перейти к оплате YooKassa</a> : <span>{flow.checkout.message}</span>}
+            {flow.checkout.url ? <a href={flow.checkout.url}>Перейти к оплате</a> : <span>{flow.checkout.message}</span>}
             {primarySuggestedSearch ? <span className="flow-message">Готовый запрос: {primarySuggestedSearch.query}</span> : null}
           </section>
         </section>

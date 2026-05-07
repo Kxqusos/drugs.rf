@@ -15,5 +15,5 @@ export const metadata: Metadata = {
 export default function SearchPage({ searchParams }: SearchPageProps = {}) {
   const query = typeof searchParams?.q === "string" && searchParams.q.trim().length > 0 ? searchParams.q.trim() : "цетрин";
 
-  return <SearchPageClient initialQuery={query} />;
+  return <SearchPageClient initialQuery={query} yandexApiKey={process.env.YANDEX_API_KEY} />;
 }
