@@ -35,6 +35,7 @@ services:
       WEB_CONTAINER_PORT: ${WEB_CONTAINER_PORT:?required}
       PORT: ${WEB_CONTAINER_PORT:?required}
       NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:?required}
+      YANDEX_API_KEY: ${YANDEX_API_KEY:?required}
     expose:
       - "${WEB_CONTAINER_PORT:?required}"
 
@@ -151,6 +152,7 @@ services:
       SEARCH_DEFAULT_RADIUS_KM: ${SEARCH_DEFAULT_RADIUS_KM:?required}
       SEARCH_DEFAULT_LIMIT: ${SEARCH_DEFAULT_LIMIT:?required}
       REF003_BASE_URL: ${REF003_BASE_URL:?required}
+      YANDEX_API_KEY: ${YANDEX_API_KEY:?required}
       ANALYTICS_SERVICE_URL: ${ANALYTICS_SERVICE_URL:?required}
       SUBSCRIPTIONS_SERVICE_URL: ${SUBSCRIPTIONS_SERVICE_URL:?required}
       DATABASE_URL: ${DATABASE_URL:?required}
@@ -188,7 +190,7 @@ services:
       CART_CONTAINER_PORT: ${CART_CONTAINER_PORT:?required}
       CART_OFFER_MAX_AGE_SECONDS: ${CART_OFFER_MAX_AGE_SECONDS:?required}
       SEARCH_SERVICE_URL: ${SEARCH_SERVICE_URL:?required}
-      YANDEX_MAPS_API_KEY: ${YANDEX_MAPS_API_KEY:?required}
+      YANDEX_API_KEY: ${YANDEX_API_KEY:?required}
       YANDEX_MAPS_BASE_URL: ${YANDEX_MAPS_BASE_URL:?required}
       DATABASE_URL: ${DATABASE_URL:?required}
       REDIS_URL: ${REDIS_URL:?required}

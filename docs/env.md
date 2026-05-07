@@ -28,7 +28,7 @@ docker compose --env-file .env up --build
 - Backend services: `AUTH_*`, `SEARCH_*`, `CART_*`, `SUBSCRIPTIONS_*`, `AI_ASSISTANT_*`, `ANALYTICS_*`.
 - Email verification: `EMAIL_VERIFICATION_*`, `SMTP_*`.
 - Payments/subscriptions: `YOOKASSA_*`, `SUBSCRIPTION_TIER_*_PRICE_KOPEKS`.
-- External APIs: `OPENROUTER_*`, `YANDEX_MAPS_*`, `REF003_BASE_URL`.
+- External APIs: `OPENROUTER_*`, `YANDEX_API_KEY`, `YANDEX_MAPS_BASE_URL`, `REF003_BASE_URL`.
 - Storage: `POSTGRES_*`, `DATABASE_URL`, `REDIS_*`, `REDIS_URL`.
 - Observability: `PROMETHEUS_*`, `LOKI_*`, `ALLOY_*`, `GRAFANA_*`, `LOG_LEVEL`, `LOG_FORMAT`.
 

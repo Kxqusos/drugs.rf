@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     search_default_radius_km: int = Field(default=10, alias="SEARCH_DEFAULT_RADIUS_KM")
     search_default_limit: int = Field(default=10, alias="SEARCH_DEFAULT_LIMIT")
     ref003_base_url: str = Field(default="http://ref003.ru/index.php/search", alias="REF003_BASE_URL")
+    yandex_api_key: str = Field(default="", alias="YANDEX_API_KEY")
     analytics_service_url: str = Field(default="", alias="ANALYTICS_SERVICE_URL")
     database_url: str = Field(default="", alias="DATABASE_URL")
     redis_url: str = Field(default="", alias="REDIS_URL")
