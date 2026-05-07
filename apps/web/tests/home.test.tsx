@@ -11,6 +11,8 @@ import CookieTermsPage from "../app/legal/cookies/page";
 import OfferPage from "../app/legal/offer/page";
 import PrivacyPage from "../app/legal/privacy/page";
 import SearchPage from "../app/search/page";
+import SubscriptionsPage from "../app/subscriptions/page";
+import { getCheckoutPlanId } from "../app/subscriptions/subscription-plans";
 import HomePage from "../app/page";
 
 describe("HomePage", () => {
@@ -57,6 +59,24 @@ describe("AssistantPage", () => {
     expect(html).toContain('href="/subscriptions"');
     expect(html).not.toMatch(/YooKassa|ЮKassa/i);
     expect(html).not.toContain("Аптеки рядом");
+  });
+});
+
+describe("SubscriptionsPage", () => {
+  it("renders free, plus, and premium plans without provider-specific payment copy", () => {
+    const html = renderToString(React.createElement(SubscriptionsPage));
+
+    expect(html).toContain("Free");
+    expect(html).toContain("Plus");
+    expect(html).toContain("Premium");
+    expect(html).toContain("Оформить подписку");
+    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+  });
+
+  it("maps public plan slugs to backend checkout ids", () => {
+    expect(getCheckoutPlanId("free")).toBe("free");
+    expect(getCheckoutPlanId("plus")).toBe("tier_1");
+    expect(getCheckoutPlanId("premium")).toBe("tier_2");
   });
 });
 

@@ -749,6 +749,108 @@ svg {
   gap: 10px;
 }
 
+.subscriptions-page {
+  padding-block: 58px 76px;
+}
+
+.subscriptions-hero-copy {
+  grid-column: 1 / span 8;
+  display: grid;
+  gap: 16px;
+}
+
+.subscriptions-hero-copy h1 {
+  margin: 0;
+  font-size: 54px;
+  line-height: 1.04;
+  letter-spacing: 0;
+}
+
+.subscriptions-hero-copy p,
+.plan-card p,
+.subscription-notes p {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+.plan-grid {
+  margin-top: 32px;
+}
+
+.plan-card {
+  grid-column: span 4;
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.plan-card.highlighted {
+  border-color: rgba(20, 184, 166, 0.55);
+  box-shadow: 0 20px 46px rgba(20, 184, 166, 0.14);
+}
+
+.plan-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-card-heading span {
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.plan-card > strong {
+  font-size: 28px;
+}
+
+.plan-card ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-card li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 8px;
+  align-items: start;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.plan-card li svg {
+  color: var(--color-health);
+}
+
+.plan-card .primary-button {
+  margin-top: auto;
+  padding-inline: 16px;
+}
+
+.subscription-notes {
+  margin-top: 28px;
+}
+
+.subscription-notes > div {
+  grid-column: 1 / -1;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.subscription-notes h2 {
+  margin: 0 0 10px;
+}
+
 @keyframes page-loading-spin {
   to {
     transform: rotate(360deg);
@@ -1661,7 +1763,9 @@ svg {
   .search-hero-copy,
   .search-panel,
   .assistant-hero,
-  .assistant-workspace {
+  .assistant-workspace,
+  .subscriptions-hero-copy,
+  .plan-card {
     grid-column: 1 / -1;
   }
 
@@ -1855,14 +1959,16 @@ svg {
 
   .home-entry,
   .search-page,
-  .assistant-page {
+  .assistant-page,
+  .subscriptions-page {
     padding-block: 34px 52px;
   }
 
   .auth-page-copy h1,
   .home-entry-copy h1,
   .search-hero-copy h1,
-  .assistant-hero h1 {
+  .assistant-hero h1,
+  .subscriptions-hero-copy h1 {
     font-size: 38px;
   }
 
