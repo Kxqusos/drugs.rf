@@ -288,6 +288,10 @@ svg {
   font-weight: 800;
 }
 
+.page-transition {
+  animation: page-fade-in 220ms var(--motion-ease) both;
+}
+
 .page-loading-mark {
   width: 44px;
   height: 44px;
@@ -295,6 +299,19 @@ svg {
   border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: page-loading-spin 900ms linear infinite;
+}
+
+.skeleton-line {
+  width: min(320px, 70vw);
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.08), rgba(37, 99, 235, 0.2), rgba(37, 99, 235, 0.08));
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1100ms var(--motion-ease) infinite;
+}
+
+.skeleton-line.short {
+  width: min(220px, 54vw);
 }
 
 .document-page {
@@ -876,6 +893,28 @@ svg {
 @keyframes page-loading-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
   }
 }
 

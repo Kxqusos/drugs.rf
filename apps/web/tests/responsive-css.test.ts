@@ -23,5 +23,8 @@ describe("responsive CSS contract", () => {
     expect(css).toContain(".interactive-lift:hover");
     expect(css).toContain(".interactive-lift:focus-visible");
     expect(css).toContain(".interactive-lift:active");
+    expect(css).toContain(".page-transition");
+    expect(css).toContain(".skeleton-line");
+    expect(css).toContain(".page-loading-mark");
   });
 });

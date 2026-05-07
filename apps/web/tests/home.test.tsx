@@ -6,14 +6,19 @@ import { describe, expect, it } from "vitest";
 
 import RootLayout from "../app/layout";
 import AuthPage from "../app/auth/page";
+import AuthLoading from "../app/auth/loading";
 import { AuthFormView } from "../app/auth/auth-form";
 import AssistantPage from "../app/assistant/page";
+import AssistantLoading from "../app/assistant/loading";
 import PageLoading from "../app/components/page-loading";
 import CookieTermsPage from "../app/legal/cookies/page";
+import LegalLoading from "../app/legal/loading";
 import OfferPage from "../app/legal/offer/page";
 import PrivacyPage from "../app/legal/privacy/page";
 import SearchPage from "../app/search/page";
+import SearchLoading from "../app/search/loading";
 import SubscriptionsPage from "../app/subscriptions/page";
+import SubscriptionsLoading from "../app/subscriptions/loading";
 import { getCheckoutPlanId } from "../app/subscriptions/subscription-plans";
 import HomePage from "../app/page";
 
@@ -135,6 +140,15 @@ describe("RootLayout shell", () => {
 
     expect(html).toContain("page-loading");
     expect(html).toContain("Загружаем страницу");
+  });
+
+  it("renders route-level loading states through the shared component", () => {
+    for (const Loading of [SearchLoading, AssistantLoading, AuthLoading, SubscriptionsLoading, LegalLoading]) {
+      const html = renderToString(React.createElement(Loading));
+
+      expect(html).toContain("page-loading");
+      expect(html).toContain("Загружаем страницу");
+    }
   });
 });
 
