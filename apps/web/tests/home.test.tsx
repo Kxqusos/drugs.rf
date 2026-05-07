@@ -2,6 +2,8 @@ import React from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import RootLayout from "../app/layout";
+import PageLoading from "../app/components/page-loading";
 import HomePage from "../app/page";
 
 describe("HomePage", () => {
@@ -25,5 +27,31 @@ describe("HomePage", () => {
     expect(html).toContain("Бесплатно: 5 поисков в день");
     expect(html).toContain("ИИ доступен после оплаты");
     expect(html).toContain("Подключить AI через YooKassa");
+  });
+});
+
+describe("RootLayout shell", () => {
+  it("renders shared header and footer navigation without provider-specific payment copy", () => {
+    const html = renderToString(
+      React.createElement(RootLayout, {
+        children: React.createElement("main", null, "Контент страницы")
+      })
+    );
+
+    expect(html).toContain('href="/search"');
+    expect(html).toContain('href="/assistant"');
+    expect(html).toContain('href="/subscriptions"');
+    expect(html).toContain('href="/auth"');
+    expect(html).toContain('href="/legal/cookies"');
+    expect(html).toContain('href="/legal/offer"');
+    expect(html).toContain('href="/legal/privacy"');
+    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+  });
+
+  it("renders the shared page loading state", () => {
+    const html = renderToString(React.createElement(PageLoading));
+
+    expect(html).toContain("page-loading");
+    expect(html).toContain("Загружаем страницу");
   });
 });
