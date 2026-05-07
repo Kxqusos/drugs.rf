@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import RootLayout from "../app/layout";
 import PageLoading from "../app/components/page-loading";
+import CookieTermsPage from "../app/legal/cookies/page";
+import OfferPage from "../app/legal/offer/page";
+import PrivacyPage from "../app/legal/privacy/page";
 import HomePage from "../app/page";
 
 describe("HomePage", () => {
@@ -53,5 +56,34 @@ describe("RootLayout shell", () => {
 
     expect(html).toContain("page-loading");
     expect(html).toContain("Загружаем страницу");
+  });
+});
+
+describe("Legal document pages", () => {
+  it("renders full cookie terms page", () => {
+    const html = renderToString(React.createElement(CookieTermsPage));
+
+    expect(html).toContain("Условия использования cookie");
+    expect(html.match(/data-document-section=/g)?.length).toBeGreaterThanOrEqual(6);
+    expect(html).toContain('href="/legal/privacy"');
+    expect(html).toContain('href="/legal/offer"');
+  });
+
+  it("renders full offer page", () => {
+    const html = renderToString(React.createElement(OfferPage));
+
+    expect(html).toContain("Оферта");
+    expect(html.match(/data-document-section=/g)?.length).toBeGreaterThanOrEqual(6);
+    expect(html).toContain("ИИ не ставит диагноз");
+    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+  });
+
+  it("renders full privacy policy page", () => {
+    const html = renderToString(React.createElement(PrivacyPage));
+
+    expect(html).toContain("Политика конфиденциальности");
+    expect(html.match(/data-document-section=/g)?.length).toBeGreaterThanOrEqual(6);
+    expect(html).toContain("анонимные поисковые события");
+    expect(html).toContain("геолокация");
   });
 });

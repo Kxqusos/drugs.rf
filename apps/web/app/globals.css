@@ -297,6 +297,129 @@ svg {
   animation: page-loading-spin 900ms linear infinite;
 }
 
+.document-page {
+  padding-block: 54px 72px;
+}
+
+.document-hero {
+  align-items: end;
+}
+
+.document-hero-copy {
+  grid-column: 1 / span 8;
+  display: grid;
+  gap: 16px;
+}
+
+.document-eyebrow {
+  width: fit-content;
+  padding: 7px 10px;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 8px;
+  background: rgba(37, 99, 235, 0.08);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.document-hero h1 {
+  margin: 0;
+  font-size: 52px;
+  line-height: 1.02;
+  letter-spacing: 0;
+}
+
+.document-hero p {
+  max-width: 760px;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.document-hero time {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.document-layout {
+  margin-top: 38px;
+  align-items: start;
+}
+
+.document-toc {
+  position: sticky;
+  top: 112px;
+  grid-column: 1 / span 3;
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.document-toc strong {
+  margin-bottom: 4px;
+}
+
+.document-toc a {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.document-toc a:hover,
+.document-toc a:focus-visible {
+  color: var(--color-primary);
+}
+
+.document-sections {
+  grid-column: 4 / -1;
+  display: grid;
+  gap: 18px;
+}
+
+.document-section,
+.document-related {
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.82);
+}
+
+.document-section h2,
+.document-related h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.document-section p {
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.document-related div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.document-related a {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-card);
+}
+
 @keyframes page-loading-spin {
   to {
     transform: rotate(360deg);
@@ -1115,7 +1238,10 @@ svg {
   .pharmacy-row,
   .proof-strip,
   .auth-panel,
-  .ai-panel {
+  .ai-panel,
+  .document-toc,
+  .document-section,
+  .document-related {
     background: rgba(15, 23, 42, 0.72);
   }
 
@@ -1204,6 +1330,16 @@ svg {
 
   .site-auth-link {
     justify-self: start;
+  }
+
+  .document-hero-copy,
+  .document-toc,
+  .document-sections {
+    grid-column: 1 / -1;
+  }
+
+  .document-toc {
+    position: static;
   }
 }
 
@@ -1351,6 +1487,23 @@ svg {
   .site-nav-link span,
   .site-auth-link span {
     white-space: nowrap;
+  }
+
+  .document-page {
+    padding-block: 34px 48px;
+  }
+
+  .document-hero h1 {
+    font-size: 38px;
+  }
+
+  .document-hero p {
+    font-size: 16px;
+  }
+
+  .document-section,
+  .document-related {
+    padding: 18px;
   }
 }
 
