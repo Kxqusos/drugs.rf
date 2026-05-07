@@ -104,9 +104,9 @@ export function createInitialFlowState(): FlowState {
   return {
     cookieConsent: { status: "pending" },
     auth: {
-      step: "register",
+      step: "login",
       email: "",
-      message: "Создайте аккаунт, затем подтвердите email кодом из письма."
+      message: "Войдите по email и паролю."
     },
     location: {
       status: "unknown",

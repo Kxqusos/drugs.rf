@@ -420,6 +420,104 @@ svg {
   background: var(--color-card);
 }
 
+.auth-page {
+  padding-block: 58px 76px;
+  align-items: center;
+}
+
+.auth-page-copy {
+  grid-column: 1 / span 6;
+  display: grid;
+  gap: 16px;
+}
+
+.auth-page-copy span,
+.auth-heading span {
+  width: fit-content;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(20, 184, 166, 0.1);
+  color: var(--color-ai);
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.auth-page-copy h1,
+.auth-heading h1 {
+  margin: 0;
+  line-height: 1.04;
+  letter-spacing: 0;
+}
+
+.auth-page-copy h1 {
+  max-width: 680px;
+  font-size: 52px;
+}
+
+.auth-page-copy p,
+.auth-heading p,
+.auth-mode-link {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.55;
+}
+
+.auth-page-copy p {
+  max-width: 620px;
+  font-size: 18px;
+}
+
+.auth-card {
+  grid-column: 8 / -1;
+  display: grid;
+  gap: 22px;
+  padding: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.1);
+}
+
+.auth-heading {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-heading h1 {
+  font-size: 34px;
+}
+
+.auth-page-form {
+  gap: 14px;
+}
+
+.auth-page-form input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.legal-consent {
+  grid-template-columns: 18px 1fr;
+  align-items: start;
+}
+
+.legal-consent input {
+  margin-top: 3px;
+}
+
+.auth-mode-link {
+  padding-top: 2px;
+  font-weight: 700;
+}
+
+.auth-mode-link button {
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 800;
+  padding: 0;
+}
+
 @keyframes page-loading-spin {
   to {
     transform: rotate(360deg);
@@ -754,11 +852,18 @@ svg {
 }
 
 .auth-switcher,
+.auth-legal-links,
 .suggestions-row,
 .row-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.auth-legal-links {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
 }
 
 .auth-switcher button,
@@ -1318,7 +1423,9 @@ svg {
   .site-nav-links,
   .site-auth-link,
   .site-footer-brand,
-  .site-footer-links {
+  .site-footer-links,
+  .auth-page-copy,
+  .auth-card {
     grid-column: 1 / -1;
   }
 
@@ -1501,8 +1608,17 @@ svg {
     font-size: 16px;
   }
 
+  .auth-page {
+    padding-block: 34px 52px;
+  }
+
+  .auth-page-copy h1 {
+    font-size: 38px;
+  }
+
   .document-section,
-  .document-related {
+  .document-related,
+  .auth-card {
     padding: 18px;
   }
 }

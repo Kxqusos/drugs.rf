@@ -227,7 +227,7 @@ export default function HomeFlow() {
             <div>
               <strong>Cookie и аналитика</strong>
               <p>Используем необходимые, функциональные и анонимные аналитические cookie.</p>
-              <a href="/privacy/cookies">Политика cookie</a>
+              <a href="/legal/cookies">Политика cookie</a>
             </div>
             <button type="button" onClick={onAcceptCookies}>
               Принять
@@ -482,6 +482,11 @@ function AuthPanel(props: AuthPanelProps) {
           </button>
         </form>
       )}
+
+      <p className="auth-legal-links">
+        <a href="/legal/privacy">Политика конфиденциальности</a>
+        <a href="/legal/offer">Пользовательское соглашение</a>
+      </p>
 
       <div className="auth-switcher">
         <button type="button" onClick={props.onShowRegister}>

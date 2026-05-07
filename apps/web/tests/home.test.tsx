@@ -3,6 +3,8 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import RootLayout from "../app/layout";
+import AuthPage from "../app/auth/page";
+import { AuthFormView } from "../app/auth/auth-form";
 import PageLoading from "../app/components/page-loading";
 import CookieTermsPage from "../app/legal/cookies/page";
 import OfferPage from "../app/legal/offer/page";
@@ -85,5 +87,27 @@ describe("Legal document pages", () => {
     expect(html.match(/data-document-section=/g)?.length).toBeGreaterThanOrEqual(6);
     expect(html).toContain("анонимные поисковые события");
     expect(html).toContain("геолокация");
+  });
+});
+
+describe("AuthPage", () => {
+  it("renders login first with a registration hyperlink below the form", () => {
+    const html = renderToString(React.createElement(AuthPage));
+
+    expect(html).toContain("Вход");
+    expect(html).toContain('name="email"');
+    expect(html).toContain('name="password"');
+    expect(html).toContain("Нет аккаунта?");
+    expect(html).toContain('href="/auth?mode=register"');
+    expect(html).not.toContain("person@example.test");
+    expect(html).not.toContain("long-password-123");
+  });
+
+  it("renders registration mode with privacy and offer links", () => {
+    const html = renderToString(React.createElement(AuthFormView, { initialMode: "register" }));
+
+    expect(html).toContain("Регистрация");
+    expect(html).toContain('href="/legal/privacy"');
+    expect(html).toContain('href="/legal/offer"');
   });
 });

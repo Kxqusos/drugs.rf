@@ -69,7 +69,7 @@ describe("flow state", () => {
     let state = createInitialFlowState();
 
     expect(state.cookieConsent.status).toBe("pending");
-    expect(state.auth.step).toBe("register");
+    expect(state.auth.step).toBe("login");
     expect(state.location.status).toBe("unknown");
     expect(state.subscription.aiLocked).toBe(true);
 
