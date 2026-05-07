@@ -68,11 +68,6 @@ export default function SearchPageClient({ initialQuery = "цетрин", yandex
       return;
     }
 
-    if (flow.auth.step !== "authenticated") {
-      setFlow((state) => updateFlowState(state, { type: "searchFailed", message: "Войдите, чтобы искать лекарства рядом." }));
-      return;
-    }
-
     setFlow((state) => updateFlowState(state, { type: "searchLoading", query: trimmedQuery }));
 
     try {
@@ -82,7 +77,10 @@ export default function SearchPageClient({ initialQuery = "цетрин", yandex
     } catch {
       setOffers(fallbackOffers);
       setFlow((state) =>
-        updateFlowState(state, { type: "searchFailed", message: "Поиск временно недоступен. Показаны демо-предложения." })
+        updateFlowState(state, {
+          type: "searchFailed",
+          message: "Войдите, если поиск недоступен. Сейчас показаны демо-предложения."
+        })
       );
     }
   }

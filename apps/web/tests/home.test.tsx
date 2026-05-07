@@ -44,6 +44,13 @@ describe("SearchPage", () => {
     expect(html).not.toContain("Ваш ИИ-помощник");
   });
 
+  it("lets the gateway validate cookie-backed auth instead of blocking search on local auth state", () => {
+    const client = readFileSync(resolve(__dirname, "../app/search/search-page-client.tsx"), "utf8");
+
+    expect(client).toContain("await searchOffers");
+    expect(client).not.toContain('flow.auth.step !== "authenticated"');
+  });
+
   it("renders first-visit legal consent and auth agreements without provider-specific payment copy", () => {
     const html = renderToString(React.createElement(SearchPage));
 
