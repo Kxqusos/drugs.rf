@@ -9,29 +9,39 @@ import PageLoading from "../app/components/page-loading";
 import CookieTermsPage from "../app/legal/cookies/page";
 import OfferPage from "../app/legal/offer/page";
 import PrivacyPage from "../app/legal/privacy/page";
+import SearchPage from "../app/search/page";
 import HomePage from "../app/page";
 
 describe("HomePage", () => {
-  it("renders search-first pharmacy UI with AI assistant and nearby pharmacies", () => {
+  it("renders a focused entry to the dedicated search page", () => {
     const html = renderToString(React.createElement(HomePage));
 
+    expect(html).toContain("Поиск лекарств");
+    expect(html).toContain('href="/search"');
+  });
+});
+
+describe("SearchPage", () => {
+  it("renders medicine search workflow without the AI chat form", () => {
+    const html = renderToString(React.createElement(SearchPage));
+
     expect(html).toContain("Найдите лекарство рядом");
-    expect(html).toContain("Ваш ИИ-помощник");
     expect(html).toContain("Быстрые категории");
     expect(html).toContain("Аптеки рядом");
     expect(html).toContain("Аптека №1");
-    expect(html).toContain("Спросить ИИ");
+    expect(html).toContain("Построить маршрут");
+    expect(html).not.toContain('name="assistant_message"');
+    expect(html).not.toContain("Ваш ИИ-помощник");
   });
 
-  it("renders first-visit legal consent, auth agreements, locked AI quota, and YooKassa checkout entry", () => {
-    const html = renderToString(React.createElement(HomePage));
+  it("renders first-visit legal consent and auth agreements without provider-specific payment copy", () => {
+    const html = renderToString(React.createElement(SearchPage));
 
     expect(html).toContain("Политика cookie");
     expect(html).toContain("Политика конфиденциальности");
     expect(html).toContain("Пользовательское соглашение");
     expect(html).toContain("Бесплатно: 5 поисков в день");
-    expect(html).toContain("ИИ доступен после оплаты");
-    expect(html).toContain("Подключить AI через YooKassa");
+    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
   });
 });
 

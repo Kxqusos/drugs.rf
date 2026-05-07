@@ -518,6 +518,107 @@ svg {
   padding: 0;
 }
 
+.home-entry,
+.search-page {
+  padding-block: 58px 76px;
+}
+
+.home-entry-copy,
+.search-hero-copy {
+  display: grid;
+  gap: 16px;
+}
+
+.home-entry-copy {
+  grid-column: 1 / span 7;
+}
+
+.home-entry-copy h1,
+.search-hero-copy h1 {
+  margin: 0;
+  line-height: 1.04;
+  letter-spacing: 0;
+}
+
+.home-entry-copy h1 {
+  font-size: 54px;
+}
+
+.home-entry-copy p,
+.search-hero-copy p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.home-entry-copy .primary-button {
+  width: fit-content;
+  padding-inline: 18px;
+}
+
+.search-hero {
+  align-items: stretch;
+}
+
+.search-hero-copy {
+  grid-column: 1 / span 6;
+  align-content: center;
+}
+
+.search-hero-copy h1 {
+  font-size: 56px;
+}
+
+.search-panel {
+  grid-column: 8 / -1;
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.1);
+}
+
+.search-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+}
+
+.search-actions .secondary-button {
+  padding-inline: 14px;
+}
+
+.search-categories {
+  margin-top: 30px;
+}
+
+.search-categories > div,
+.search-results {
+  grid-column: 1 / -1;
+}
+
+.search-results-shell {
+  margin-top: 24px;
+}
+
+.search-results {
+  display: grid;
+  gap: 16px;
+}
+
+.search-results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  gap: var(--section-gap);
+}
+
+.search-map-panel {
+  min-height: 420px;
+}
+
 @keyframes page-loading-spin {
   to {
     transform: rotate(360deg);
@@ -1425,7 +1526,10 @@ svg {
   .site-footer-brand,
   .site-footer-links,
   .auth-page-copy,
-  .auth-card {
+  .auth-card,
+  .home-entry-copy,
+  .search-hero-copy,
+  .search-panel {
     grid-column: 1 / -1;
   }
 
@@ -1469,6 +1573,11 @@ svg {
 
   .site-footer-grid {
     padding-block: 28px;
+  }
+
+  .search-results-grid,
+  .search-actions {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1612,7 +1721,14 @@ svg {
     padding-block: 34px 52px;
   }
 
-  .auth-page-copy h1 {
+  .home-entry,
+  .search-page {
+    padding-block: 34px 52px;
+  }
+
+  .auth-page-copy h1,
+  .home-entry-copy h1,
+  .search-hero-copy h1 {
     font-size: 38px;
   }
 
