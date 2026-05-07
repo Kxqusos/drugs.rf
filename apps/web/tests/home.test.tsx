@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import RootLayout from "../app/layout";
 import AuthPage from "../app/auth/page";
 import { AuthFormView } from "../app/auth/auth-form";
+import AssistantPage from "../app/assistant/page";
 import PageLoading from "../app/components/page-loading";
 import CookieTermsPage from "../app/legal/cookies/page";
 import OfferPage from "../app/legal/offer/page";
@@ -42,6 +43,20 @@ describe("SearchPage", () => {
     expect(html).toContain("Пользовательское соглашение");
     expect(html).toContain("Бесплатно: 5 поисков в день");
     expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+  });
+});
+
+describe("AssistantPage", () => {
+  it("renders a full AI assistant page with safe search handoff and subscription action", () => {
+    const html = renderToString(React.createElement(AssistantPage));
+
+    expect(html).toContain("ИИ-помощник");
+    expect(html).toContain("Не ставит диагноз");
+    expect(html).toContain('name="assistant_message"');
+    expect(html).toContain('href="/search?q=');
+    expect(html).toContain('href="/subscriptions"');
+    expect(html).not.toMatch(/YooKassa|ЮKassa/i);
+    expect(html).not.toContain("Аптеки рядом");
   });
 });
 
