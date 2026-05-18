@@ -10,6 +10,7 @@ import {
   loginUser,
   registerUser,
   searchOffers,
+  tryAddCartItem,
   updateFlowState,
   verifyEmail
 } from "../app/flow-model";
@@ -61,6 +62,24 @@ describe("flow api client", () => {
       "/api/v1/ai/chat",
       "/api/v1/subscriptions/checkout"
     ]);
+  });
+
+  it("keeps cart interactions non-throwing when the cart API is unavailable", async () => {
+    const fetcher = vi.fn(() =>
+      Promise.resolve({
+        ok: false,
+        json: () => Promise.resolve({ detail: "backend unavailable" })
+      } as Response)
+    );
+
+    await expect(tryAddCartItem(fetcher, "offer-1")).resolves.toBe(false);
+    expect(fetcher).toHaveBeenCalledWith(
+      "/api/v1/cart/items",
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include"
+      })
+    );
   });
 });
 

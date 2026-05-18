@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     cart_container_port: int = Field(default=8103, alias="CART_CONTAINER_PORT")
     cart_offer_max_age_seconds: int = Field(default=900, alias="CART_OFFER_MAX_AGE_SECONDS")
     search_service_url: str = Field(default="", alias="SEARCH_SERVICE_URL")
-    yandex_maps_api_key: str = Field(default="", alias="YANDEX_MAPS_API_KEY")
+    yandex_maps_api_key: str = Field(default="", validation_alias=AliasChoices("YANDEX_API_KEY", "YANDEX_MAPS_API_KEY"))
     yandex_maps_base_url: str = Field(default="https://api-maps.yandex.ru", alias="YANDEX_MAPS_BASE_URL")
     database_url: str = Field(default="", alias="DATABASE_URL")
     redis_url: str = Field(default="", alias="REDIS_URL")

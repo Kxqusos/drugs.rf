@@ -325,6 +325,15 @@ export async function addCartItem(fetcher: Fetcher, offerId: string) {
   return postJson(fetcher, "/api/v1/cart/items", { offer_id: offerId, quantity: 1 });
 }
 
+export async function tryAddCartItem(fetcher: Fetcher, offerId: string) {
+  try {
+    await addCartItem(fetcher, offerId);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function buildRoute(fetcher: Fetcher, pharmacyId: string, origin: Coordinates) {
   const envelope = await postJson<ApiEnvelope<{ map_url: string }>>(fetcher, "/api/v1/routes", {
     pharmacy_id: pharmacyId,

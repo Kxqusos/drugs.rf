@@ -17,6 +17,7 @@ import OfferPage from "../app/legal/offer/page";
 import PrivacyPage from "../app/legal/privacy/page";
 import SearchPage from "../app/search/page";
 import SearchLoading from "../app/search/loading";
+import SubscriptionCheckoutPage from "../app/subscriptions/checkout/page";
 import SubscriptionsPage from "../app/subscriptions/page";
 import SubscriptionsLoading from "../app/subscriptions/loading";
 import { getCheckoutPlanId } from "../app/subscriptions/subscription-plans";
@@ -64,6 +65,13 @@ describe("SearchPage", () => {
     expect(html).toContain("Пользовательское соглашение");
     expect(html).toContain("Бесплатно: 5 поисков в день");
     expect(html).not.toMatch(providerNamePattern);
+  });
+
+  it("marks the search route dynamic so query-string handoff is rendered at the route", () => {
+    const page = readFileSync(resolve(__dirname, "../app/search/page.tsx"), "utf8");
+
+    expect(page).toContain('export const dynamic = "force-dynamic"');
+    expect(page).toContain("use(searchParams)");
   });
 });
 
@@ -114,6 +122,20 @@ describe("SubscriptionsPage", () => {
     expect(getCheckoutPlanId("free")).toBe("free");
     expect(getCheckoutPlanId("plus")).toBe("tier_1");
     expect(getCheckoutPlanId("premium")).toBe("tier_2");
+  });
+
+  it("renders a full checkout route for paid subscription CTAs", () => {
+    const CheckoutPage = SubscriptionCheckoutPage as React.ComponentType<{ searchParams: { plan: string } }>;
+    const html = renderToString(
+      React.createElement(CheckoutPage, {
+        searchParams: { plan: "tier_1" }
+      })
+    );
+
+    expect(html).toContain("Оформление подписки");
+    expect(html).toContain("Plus");
+    expect(html).toContain("Подтвердить подписку");
+    expect(html).not.toMatch(providerNamePattern);
   });
 });
 
@@ -200,5 +222,12 @@ describe("AuthPage", () => {
     expect(html).toContain("Регистрация");
     expect(html).toContain('href="/legal/privacy"');
     expect(html).toContain('href="/legal/offer"');
+  });
+
+  it("marks the auth route dynamic so /auth?mode=register renders registration", () => {
+    const page = readFileSync(resolve(__dirname, "../app/auth/page.tsx"), "utf8");
+
+    expect(page).toContain('export const dynamic = "force-dynamic"');
+    expect(page).toContain("use(searchParams)");
   });
 });

@@ -878,6 +878,34 @@ svg {
   margin-top: 28px;
 }
 
+.checkout-hero {
+  align-items: start;
+}
+
+.checkout-copy {
+  grid-column: 1 / span 7;
+  display: grid;
+  gap: 16px;
+}
+
+.checkout-copy h1 {
+  margin: 0;
+  font-size: 52px;
+  line-height: 1.04;
+  letter-spacing: 0;
+}
+
+.checkout-copy p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.checkout-card {
+  grid-column: 8 / span 5;
+}
+
 .subscription-notes > div {
   grid-column: 1 / -1;
   padding: 24px;
@@ -1827,6 +1855,8 @@ svg {
   .assistant-workspace,
   .assistant-quota,
   .subscriptions-hero-copy,
+  .checkout-copy,
+  .checkout-card,
   .plan-card {
     grid-column: 1 / -1;
   }
@@ -2030,6 +2060,7 @@ svg {
   .home-entry-copy h1,
   .search-hero-copy h1,
   .assistant-hero h1,
+  .checkout-copy h1,
   .subscriptions-hero-copy h1 {
     font-size: 38px;
   }

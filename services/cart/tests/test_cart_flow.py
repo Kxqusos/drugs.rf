@@ -177,6 +177,12 @@ def test_build_route_uses_pharmacy_location_and_yandex_client():
     assert route_client.calls == [((55.755864, 37.617698), (55.756, 37.618), "walking")]
 
 
+def test_cart_settings_use_unified_yandex_api_key():
+    settings = Settings(YANDEX_API_KEY="test-key")
+
+    assert settings.yandex_maps_api_key == "test-key"
+
+
 def test_build_route_returns_404_when_pharmacy_unknown():
     client, _, _ = _client(search_client=FakeSearchClient(None))
 

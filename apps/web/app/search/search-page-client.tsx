@@ -6,10 +6,10 @@ import { FormEvent, useMemo, useState } from "react";
 import {
   Coordinates,
   Offer,
-  addCartItem,
   buildRoute,
   createInitialFlowState,
   searchOffers,
+  tryAddCartItem,
   updateFlowState
 } from "../flow-model";
 import SearchResults, { fallbackOffers } from "./search-results";
@@ -86,11 +86,8 @@ export default function SearchPageClient({ initialQuery = "цетрин", yandex
   }
 
   async function onAddCartItem(offer: Offer) {
-    try {
-      await addCartItem(fetch, offer.offer_id);
-    } finally {
-      setFlow((state) => updateFlowState(state, { type: "cartItemAdded", offerId: offer.offer_id }));
-    }
+    await tryAddCartItem(fetch, offer.offer_id);
+    setFlow((state) => updateFlowState(state, { type: "cartItemAdded", offerId: offer.offer_id }));
   }
 
   async function onBuildRoute(offer: Offer) {
