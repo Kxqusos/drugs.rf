@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { use } from "react";
 import { ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
 import { CheckoutPlanId, getCheckoutPlanId, subscriptionPlans } from "../subscription-plans";
 
 type CheckoutPageProps = {
   searchParams?: {
     plan?: string;
-  };
+  } | Promise<{ plan?: string }>;
 };
 
 export const metadata: Metadata = {
@@ -21,7 +22,8 @@ function findPlan(planId?: string) {
 }
 
 export default function SubscriptionCheckoutPage({ searchParams }: CheckoutPageProps = {}) {
-  const selectedPlan = findPlan(searchParams?.plan as CheckoutPlanId | undefined);
+  const resolvedSearchParams = searchParams && "then" in searchParams ? use(searchParams) : searchParams;
+  const selectedPlan = findPlan(resolvedSearchParams?.plan as CheckoutPlanId | undefined);
 
   return (
     <main className="subscriptions-page checkout-page">

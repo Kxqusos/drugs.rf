@@ -137,6 +137,12 @@ describe("SubscriptionsPage", () => {
     expect(html).toContain("Подтвердить подписку");
     expect(html).not.toMatch(providerNamePattern);
   });
+
+  it("unwraps checkout search params through React.use for Next dynamic APIs", () => {
+    const page = readFileSync(resolve(__dirname, "../app/subscriptions/checkout/page.tsx"), "utf8");
+
+    expect(page).toContain("use(searchParams)");
+  });
 });
 
 describe("RootLayout shell", () => {
